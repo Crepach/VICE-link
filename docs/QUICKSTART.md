@@ -37,12 +37,14 @@ The FAP version reads **0.8**. The 0.8.1 fix only changed the PC files. If you a
 
 ## 2. Connect to the game over USB
 
-1. With the game closed, find the Vodka folder containing the `vise_core.dll` you use. Put `ViceLink.asi` in its `plugins` subfolder. If you disabled Vice Link in the launcher, make sure you have only one copy and enable the updated plugin.
+**Live play requires [VISE](https://github.com/letilav0/VISE) to be installed first.** Vodka is optional. Other launchers work too if they load VISE and its plugins on the supported game build. The offline companion only needs the Flipper app.
+
+1. With the game closed, find the active VISE installation folder containing the `vise_core.dll` you use. Put `ViceLink.asi` in its `plugins` subfolder. If you disabled Vice Link in the launcher, make sure you have only one copy and enable the updated plugin.
 2. Open Vice Link on the Flipper. Close qFlipper and any serial terminal using its USB port.
 3. Run `ViceLink.exe`. It starts in USB mode. **RU / EN** changes the PC language independently.
 4. Try Demo if you want to check the connection first. It has separate temporary data. Exit Demo, launch the game normally and load a character. The dashboard should say **LIVE**. The Flipper now follows your active character and shows the other partner.
 
-If you used 0.8.0, check `vise.log` for `[ViceLink] 0.8.1 telemetry ready`. The earlier plugin could get stuck during save loading. If loading fails again, disable Vice Link in the launcher before your next attempt and keep a copy of the log.
+If you used 0.8.0, check `vise.log` for `[ViceLink] 0.8.1 telemetry ready`. The earlier plugin could get stuck during save loading. If loading fails again, disable Vice Link in your plugin manager or move `ViceLink.asi` out of `plugins` with the game closed before your next attempt and keep a copy of the log.
 
 ## 3. Switch to Bluetooth LE if you want
 
