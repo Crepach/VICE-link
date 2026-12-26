@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vice Link 0.8 · Чек-лист</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:82px;color-scheme:dark}body{margin:0;background:#0e1221;color:#f1f3fc;font:15px/1.48 "Segoe UI",system-ui,sans-serif;--mint:#66efd0;--pink:#ff8aa8;--quiet:#adb9d2;--line:#303951;--panel:#191f33}
+main{width:min(1110px,94%);margin:0 auto 60px}button,input,textarea,select{font:inherit;color:inherit}button,select,.choice{cursor:pointer}button,select,textarea,input[type=search]{border:1px solid #3c4761;border-radius:9px;background:var(--panel);padding:9px 14px}button:hover,.choice:hover,select:hover{border-color:var(--mint);color:var(--mint)}:focus-visible{outline:2px solid #85aaff;outline-offset:3px}
+header,.brand,.row,.controls,.choice,.filter,.buttons,.navitem,.actions,.stats{display:flex;align-items:center;gap:12px}header,.row,.navitem{justify-content:space-between}header{padding:25px 0 20px;flex-wrap:wrap}.brand{font-weight:800;letter-spacing:1.6px;font-size:19px}.tag{font:600 13px Consolas,monospace;color:var(--quiet);letter-spacing:0;border-left:1px solid #414a62;padding-left:12px}.buttons{gap:8px;flex-wrap:wrap}.buttons button{font-size:14px;font-weight:600}.buttons #report{background:var(--mint);color:#08241f;border-color:transparent}
+.summary{background:linear-gradient(112deg,#1d2841,#1c2038 72%,#2c233e);border:1px solid #36415d;border-radius:16px;padding:23px 27px}.stats{gap:19px;flex-wrap:wrap;color:var(--quiet);font-size:14px}.stats b{font-size:19px;margin-right:4px}h1{font-size:clamp(23px,3vw,31px);margin:0;letter-spacing:-.7px}h2{font-size:21px;margin:0}p{margin:0}.row{flex-wrap:wrap}.progress{display:flex;height:8px;overflow:hidden;border-radius:4px;background:#3a435e;margin:17px 0 11px}.progress span{transition:width .2s}.ok{color:var(--mint)}.bad{color:var(--pink)}.skip{color:#ffd090}#green{background:var(--mint)}#red{background:var(--pink)}#yellow{background:#ffd090}.quiet,small{font-size:13px;color:var(--quiet)}#saved.warn{color:#ffcb83}.filter{position:sticky;top:0;z-index:2;background:#0e1221;flex-wrap:wrap;padding:16px 0;gap:6px}.filter button,.navitem{background:none;border:1px solid transparent;color:#bcc7df;padding:8px 11px;font-size:14px}.filter button.active,.navitem.active{background:#22314a;color:var(--mint);border-color:#34546a}.filter input{margin-left:auto;width:220px;padding:7px 12px;font-size:14px}
+.layout{display:grid;grid-template-columns:226px 1fr;gap:25px}aside{align-self:start;position:sticky;top:76px}nav{display:grid;gap:5px}.navitem{width:100%;text-align:left;font-weight:600}.num{font:13px Consolas,monospace;white-space:nowrap}aside>p{margin:18px 10px 0}article{min-width:0}section{margin-bottom:26px}section>.row{margin:3px 0 13px}.tip{font-size:14px;margin:0 0 12px;border-left:3px solid #ffc981;padding:9px 14px;background:#282535;color:#f9ddbd;border-radius:0 7px 7px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px 18px;margin:0 0 10px;overflow-wrap:anywhere}.card[data-state=bad]{border-color:#a65372}.card[data-state=ok]{border-color:#33655f}.description{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:13px}.id{background:#2c3550;border-radius:6px;padding:4px 7px;font:600 13px Consolas,monospace;color:#dce7ff}h3{margin:0;font-size:16px;line-height:1.4;font-weight:600}.expected{color:#b4c1dc;font-size:14px;margin-top:6px}.actions{gap:7px;margin-top:15px;flex-wrap:wrap}.choice,.note{border:1px solid #36425d;background:#13192a;border-radius:8px;padding:7px 10px;gap:7px;font-size:14px}.choice{color:#c3cfe6}.choice input{margin:0;width:16px;height:16px;accent-color:currentColor}.choice.ok{color:var(--mint);background:#12352f;border-color:#368a75}.choice.bad{color:var(--pink);background:#42233a;border-color:#ae506c}.choice.skip{color:#ffcd86;border-color:#967346;background:#3e342b}.note{margin-left:auto;border:0;color:#b4c6ec;background:none}.note.filled{color:#ffce86}textarea{width:100%;resize:vertical;display:block;font-size:14px;min-height:62px;background:#0e1426;margin:11px 0 0}textarea[hidden],[hidden]{display:none!important}.meta{margin:0 0 18px;border-bottom:1px solid var(--line);padding-bottom:13px}summary{cursor:pointer;color:#c5d4eb;font-weight:600;font-size:14px}#empty{text-align:center;padding:35px;color:var(--quiet)}
+@media(max-width:820px){.layout{grid-template-columns:1fr;gap:14px}aside,.filter{position:static}nav{display:flex;overflow:auto;padding-bottom:7px}.navitem{width:auto;white-space:nowrap}aside>p{margin:4px}.filter input{width:100%}.summary{padding:16px}.card{padding:14px}.stats{gap:12px}.description{gap:8px}.choice{font-size:13px;padding:7px}.actions{gap:5px}.note{margin-left:0}.buttons button{font-size:13px;padding:8px 10px}.filter button{padding:6px 8px}html{scroll-padding-top:10px}}
+</style></head>
+<body><main>
+<header><div class="brand"><svg width="48" height="42" viewBox="0 0 48 42" aria-hidden="true"><defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffce73"/><stop offset="1" stop-color="#ff6399"/></linearGradient></defs><circle fill="url(#sun)" cx="23" cy="21" r="20"/><path d="M1 22H46M1 27H46M1 32H46M1 37H46" stroke="#0e1221" stroke-width="2.4"/><path fill="none" stroke="#66efd0" stroke-width="3" d="M0 33h11l6 5 10-10 6 5 8-8h7"/></svg> VICE LINK <span class="tag">v0.8.0</span></div>
+<div class="buttons"><button id="backup">Сохранить копию</button><button id="report">↓ Скачать отчёт</button></div></header>
+<div class="summary">
+<div class="row"><h1>Проверка обновления</h1><div class="stats" aria-live="polite"><span><b class="ok" id="passed">0</b>Работает</span><span><b class="bad" id="failed">0</b>Ошибки</span><span><b class="skip" id="skipped">0</b>Пропущено</span></div></div>
+<div class="progress"><span id="green"></span><span id="red"></span><span id="yellow"></span></div>
+<div class="row quiet"><span id="count"></span><span id="saved"></span></div></div>
+<div class="filter" id="filter"><input type="search" id="search" aria-label="Поиск по тестам" placeholder="Поиск по тестам"></div>
+<div class="layout"><aside><nav id="nav" aria-label="Разделы"></nav><p class="quiet">Повторный клик снимает отметку. К каждому пункту можно добавить заметку.</p><p class="quiet">«Сохранить копию» создаёт отдельный чек-лист с вашими отметками. Отчёт можно прислать в чат.</p></aside>
+<article><details class="meta"><summary>Условия проверки и исходные значения</summary><textarea id="meta" aria-label="Условия проверки" placeholder="Герой, слот сохранения, USB или BLE, отношения в игре и баланс Flipper…"></textarea></details>
+<div id="list"></div><div id="empty" hidden>Подходящих пунктов нет. <button id="clear">Снять фильтры</button></div>
+<details class="meta"><summary>Если что-то пошло не так</summary><p>Отключите автоперенос, запишите время, сохраните журнал и снимки экранов. При сомнении не повторяйте операцию. Для отката закройте игру и панель, верните согласованные ASI, EXE и FAP. Перед восстановлением старой копии SD сверьте журнал, чтобы не вернуть уже потраченный баланс.</p></details></article></div>
+</main>
+<script type="application/json" id="seed">{"key":"vl-08-manual-v1","rows":{},"meta":""}</script>
+<script>
+'use strict';
+const groups=[{"name":"Подготовка","items":[["0.1","Скопировать игровое сохранение в резервную папку, играть на тестовой копии в одиночном режиме. Для проверки записи нужны ещё один свободный слот или отдельная копия.",""],["0.2","Сохранить копию /ext/apps_data/vicelink/ и при наличии %LOCALAPPDATA%\\ViceLink\\sync. Не удалять журнал для повторной отправки.",""],["0.3","Убедиться, что EXE, ASI и FAP обновлены вместе. Закрыть qFlipper и терминалы USB. Проверить время на Flipper.",""],["0.4","Записать исходное значение отношений B, баланс Flipper P, героя, используемое сохранение и способ подключения. Отношения в игре, местная близость тамагочи и баланс переноса — три разных числа.",""]]},{"name":"Без игры","items":[["1.1","Без кабеля открыть Apps → Games → Vice Link. Выбрать Джейсона, затем на главной нажать ↓ и выбрать Лусию","Адресат меняется. OK открывает меню, оба дневника доступны"],["1.2","В настройках переключить язык, перезапустить, проверить «Поездка» и вернуть язык","Язык сохраняется. В офлайне доступны уже записанные результаты, вызовы VISE заблокированы"],["1.3","Подключить USB, открыть панель. При закрытой игре включить DEMO, на главной нажать ← дважды, затем OK","После полного старта с места виден результат 0–100. Если подключились на ходу, дождаться нового круга DEMO"],["1.4","Выключить DEMO, сверить баланс и дневник","Через несколько секунд возвращается автономный режим. DEMO не изменил реальную пару или зачёт LIVE"]]},{"name":"LIVE без записи","items":[["2.1","Запустить игру через Vodka с VISE, загрузить тестовую копию, закрыть меню. Не включать авто","Появляется LIVE. При смене героя на Flipper появляется второй партнёр. До подтверждения баланс не расходуется"],["2.2","Сравнить здоровье, розыск, транспорт и отношения на ПК и устройстве. Сменить героя посреди диалога","Контекст обновляется, старый диалог закрывается. При неизвестном герое запись недоступна"],["2.3","Открыть команду, нажать Назад. Повторить и сменить транспорт до подтверждения","Эффекта нет. При изменении контекста подтверждение аннулируется"]]},{"name":"Отношения","items":[["3.1","При наличии целого балла сравнить прогноз. Открыть «Перенести в игру», отменить","Ни одно число не меняется. При B = 60 и P = +5,5 прогноз равен 65"],["3.2","Выбрать ручной перенос один раз. Подождать 5 секунд и переподключить Flipper","В примере B = 65, P = +0,5. Повторной прибавки нет. При B = 99 и P = +5,5 результат 100, остаток +4,5"],["3.3","Сохранить в тестовый слот, выйти, загрузить его заново. Сравнить число","Значение сохранилось. Если нет, остановить тесты записи, оставить авто выключенным и сохранить журнал"],["3.4","После успеха 3.3 при подключённом Flipper выбрать «Включить авто». Отключить Flipper, заработать целый балл, подключить снова в той же сессии","После стабилизации показаний происходит один перенос. Дробь остаётся. Повторное подключение без новых очков ничего не добавляет"],["3.5","Проверить ещё один перенос в той же сессии. При нулевом целом остатке загрузить ту же копию игры заново","Второй перенос выполняется с новым ID. При обнаружении загрузки режим возвращается на ручной. Перед сменой на другое сохранение выключать авто вручную"],["3.6","Если появится «Сверить операцию», проверить сохранение и числа. Не имитировать обрыв записи на основном сохранении","На цели допустимо подтвердить уже применённую операцию без повторной записи. На исходном значении можно разрешить ручной повтор неприменённой операции. При сомнении или третьем значении оставить блокировку"]]},{"name":"Vice Menu","items":[["4.1а","01 · Лечение","При неполном здоровье восстановлен максимум."],["4.1б","02 · Броня","После подтверждения появилась броня."],["4.1в","03 · Снять розыск","Во время погони звёзды розыска исчезли."],["4.2а","04 · Ремонт","Пешком команда недоступна. В повреждённой машине восстановлены двигатель, шины и бак."],["4.2б","05 · Заправка","Пешком команда недоступна. В машине увеличился уровень топлива."],["4.3а","06 · Включить неуязвимость","При небольшом игровом повреждении здоровье не уменьшается."],["4.3б","07 · Выключить неуязвимость","Урон снова проходит. Оставьте защиту выключенной."],["4.4а","08 · Полдень","Игровые часы показывают 12 часов."],["4.4б","09 · Полночь","Игровые часы показывают 00 часов."],["4.4в","10 · Ясно","В игре установилась ясная погода."],["4.4г","11 · Дождь","В игре пошёл дождь."],["4.4д","12 · Рассвет","Игровые часы показывают 06 часов."],["4.5","13. К метке","Без метки команда закрыта. Поставить метку рядом на пустой ровной дороге, остановиться, подтвердить. Проверить координаты и высоту пешком, затем в машине. Начать со свободной суши, вдали от воды и мостов"],["4.6","14. Любимая машина","Если избранное пусто, команда закрыта. Добавить обычную наземную машину в избранное VISE, сверить имя в окне ПК. Встать на открытой площадке, оставить справа не менее 8 м. После подтверждения дождаться ровно одной машины"],["4.7","Смена избранного","Изменить первую машину в VISE. Сверить обновление в панели. Удержание OK в списке Flipper сохраняет ярлык команды и не меняет список транспорта VISE"]]},{"name":"Поездка","items":[["5.1","В LIVE остановиться до «Стартуй!». На свободном участке в игре разогнаться выше 100. Повторить быстрее","Последнее время обновляется, лучший результат уменьшается. При времени до 10 секунд включительно появляется первая отметка"],["5.2","Начать новый заезд и выйти из машины или прервать связь до 100","Попытка сбрасывается, предыдущий рекорд остаётся"],["5.3а","Ехать 30 секунд со скоростью 60–80 км/ч без звёзд, резкого торможения и повреждений.","Появились вторая отметка и событие «Ровный ход»."],["5.3б","Начать и завершить погоню в той же машине.","Появились третья отметка, запись о погоне и уходе от неё."],["5.4","Посмотреть реакцию партнёра, создать больше восьми событий. Закрыть приложение и открыть офлайн","В журнале до восьми последних событий с именами. Последний разгон, рекорд и отметки доступны. За поездку баланс переноса не изменился"]]},{"name":"Bluetooth LE","items":[["6.1","Выключить автоперенос. На Flipper выбрать Настройки → Связь, подтвердить сопряжение VL-… в Windows. На ПК выбрать Bluetooth, затем отсоединить USB.",""],["6.2","В DEMO убедиться, что скорость непрерывно обновляется без кабеля. Выключить DEMO, проверить LIVE и один безопасный запрос после подтверждения.",""],["6.3","Выключить Bluetooth Windows на 10 секунд. На Flipper дождаться автономного режима, вернуть Bluetooth. Проверить переподключение без повторной команды.",""],["6.4","Вернуть USB на обеих сторонах. Сверить остаток и историю. Только после успеха 3.3 при необходимости повторить 3.4 по BLE на копии.",""]]}];
+const tips=['Проверяйте запись на копии игрового сохранения. Оставьте автоперенос выключенным до успешной проверки 3.3.','','','Сначала проверьте ручной перенос и повторную загрузку в пункте 3.3. Перед сменой слота отключайте авто вручную. VISE не сообщает надёжный номер слота.','На главной нажмите → и OK. Проверяйте каждую команду отдельно. Отметьте фактический эффект в игре и запишите ответ Flipper.','На главной дважды нажмите ←, затем OK. Стрелками ← и → переключайте страницы, ↑ и ↓ листайте события.','Если нет Bluetooth-адаптера, выберите «Пропустить».'];
+const $=id=>document.getElementById(id);
+const template='<!doctype html>'+document.documentElement.outerHTML;
+const seed=JSON.parse($('seed').textContent);
+let data=seed,group=-1,filter='all';
+try{const old=JSON.parse(localStorage.getItem(seed.key));if(old&&old.key===seed.key&&old.rows)data=old}catch{}
+const labels={ok:'Работает',bad:'Не работает',skip:'Пропустить'},status={...labels,skip:'Пропущено',todo:'Не проверено'};
+const cards=[],blocks=[],nav=[],filters=[];
+function el(parent,tag,cls,txt){let e=document.createElement(tag);e.className=cls||'';if(txt)e.textContent=txt;parent.append(e);return e}
+function save(){
+ try{localStorage.setItem(seed.key,JSON.stringify(data));$('saved').textContent='✓ Сохранено в этом браузере';$('saved').className=''}
+ catch{$('saved').textContent='Нет автосохранения. Сохраните копию вручную.';$('saved').className='warn'}
+}
+$('meta').value=data.meta||'';$('meta').oninput=e=>{data.meta=e.target.value;save()};
+for(const [key,name] of Object.entries({all:'Все',todo:'Не проверено',bad:'Не работает',ok:'Работает',skip:'Пропущено'})){
+ const b=el($('filter'),'button','',name);$('filter').insertBefore(b,$('search'));filters.push([key,b]);b.onclick=()=>{filter=key;update();window.scrollTo(0,0)}
+}
+function choose(i){group=i;update();window.scrollTo(0,0)}
+function navButton(i,title){const b=el($('nav'),'button','navitem',title),n=el(b,'span','num');b.onclick=()=>choose(i);nav.push([i,b,n])}
+navButton(-1,'Все разделы');
+groups.forEach(({name,items},i)=>{
+ navButton(i,name);
+ const section=el($('list'),'section'),head=el(section,'div','row');el(head,'h2','',(i?i+'. ':'')+name);
+ const counter=el(head,'small');blocks.push({section,counter});
+ if(tips[i])el(section,'p','tip',tips[i]);
+ items.forEach(([id,title,exp])=>{
+ const row=data.rows[id]||(data.rows[id]={state:'todo',note:''});
+ const card=el(section,'div','card'),desc=el(card,'div','description');el(desc,'span','id',id);
+ const detail=el(desc,'div');el(detail,'h3','',title);if(exp)el(detail,'p','expected',exp);
+ const actions=el(card,'div','actions'),checks=[];
+ for(const [key,label] of Object.entries(labels)){
+ const choice=el(actions,'label','choice');const input=el(choice,'input');input.type='checkbox';input.setAttribute('aria-label',id+' · '+label);choice.append(label);
+ checks.push({key,choice,input});input.onchange=()=>{row.state=input.checked?key:'todo';row.time=new Date().toLocaleString('ru-RU');if(row.state==='bad')note.hidden=false;save();update();if(!card.hidden&&!note.hidden&&row.state==='bad')note.focus({preventScroll:true})};
+ }
+ const btn=el(actions,'button','note'),note=el(card,'textarea');note.placeholder='Что произошло? Что показали игра и Flipper?';note.setAttribute('aria-label','Заметка '+id);note.hidden=!row.note&&row.state!=='bad';note.value=row.note;
+ function caption(){btn.textContent=note.hidden?(row.note?'Показать заметку':'+ Заметка'):'Скрыть заметку';btn.classList.toggle('filled',!!row.note);btn.setAttribute('aria-expanded',!note.hidden)}
+ btn.onclick=()=>{note.hidden=!note.hidden;caption();if(!note.hidden)note.focus()};
+ note.oninput=()=>{row.note=note.value;caption();save()};
+ cards.push({id,title,exp,i,card,row,checks,caption});
+ });
+});
+function update(){
+ const total=cards.length,counts={ok:0,bad:0,skip:0,todo:0},q=$('search').value.toLowerCase().trim();
+ for(const c of cards){
+ const state=c.row.state;counts[state]++;c.card.dataset.state=state;
+ for(const {key,input,choice} of c.checks){input.checked=key===state;choice.className='choice'+(input.checked?' '+key:'')}
+ c.caption();c.card.hidden=(group!==-1&&group!==c.i)||(filter!=='all'&&filter!==state)||![c.id,c.title,c.exp,c.row.note,groups[c.i].name].join(' ').toLowerCase().includes(q);
+ }
+ for(const [i,b,n] of nav){
+ const rows=cards.filter(c=>i===-1||c.i===i);n.textContent=rows.filter(c=>c.row.state!=='todo').length+'/'+rows.length;
+ b.classList.toggle('active',i===group);b.setAttribute('aria-pressed',i===group);
+ if(i>=0){blocks[i].section.hidden=rows.every(c=>c.card.hidden);blocks[i].counter.textContent=n.textContent}
+ }
+ for(const [key,b] of filters){b.classList.toggle('active',filter===key);b.setAttribute('aria-pressed',filter===key)}
+ $('empty').hidden=cards.some(c=>!c.card.hidden);
+ $('passed').textContent=counts.ok;$('failed').textContent=counts.bad;$('skipped').textContent=counts.skip;
+ $('count').textContent='Отмечено '+(total-counts.todo)+' из '+total+'   ·   Осталось '+counts.todo;
+ for(const [k,id] of [['ok','green'],['bad','red'],['skip','yellow']])$(id).style.width=100*counts[k]/total+'%';
+}
+$('clear').onclick=()=>{$('search').value='';filter='all';choose(-1)};
+$('search').oninput=update;
+function download(file,str,type){
+ const url=URL.createObjectURL(new Blob([str],{type:type+';charset=utf-8'}));let a=el(document.body,'a');a.href=url;a.download=file;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+function report(){
+ let lines=['# Vice Link 0.8.0 · Проверка от '+new Date().toLocaleString('ru-RU'),'',data.meta,'','Работает — '+$('passed').textContent+' · Ошибок — '+$('failed').textContent+' · Пропущено — '+$('skipped').textContent+' · Не проверено — '+cards.filter(c=>c.row.state==='todo').length];
+ for(const key of ['bad','ok','skip','todo']){
+ const rows=cards.filter(c=>c.row.state===key);if(!rows.length)continue;
+ lines.push('','## '+status[key],'');
+ for(const c of rows){lines.push('- '+c.id+' · '+c.title);if(key==='bad'&&c.exp)lines.push('  Ожидалось — '+c.exp);if(c.row.note)lines.push('  Заметка — '+c.row.note.replaceAll('\n','\n  '))}
+ }
+ return lines.join('\r\n')
+}
+function backup(){
+ const payload=JSON.stringify({...data,key:seed.key.split('@')[0]+'@'+Date.now()}).replaceAll('<','\\u003c');
+ return template.replace(/(<script type="application\/json" id="seed">)[\s\S]*?(<\/script>)/,(_,start,end)=>start+payload+end);
+}
+$('backup').onclick=()=>download('Vice-Link-0.8-checklist-'+Date.now()+'.html',backup(),'text/html');
+$('report').onclick=()=>download('Vice-Link-0.8-report.md',report(),'text/markdown');
+update();save();
+</script></body></html>

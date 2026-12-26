@@ -1,0 +1,12 @@
+App(
+    appid="vicelink",
+    name="Vice Link",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="vicelink_app",
+    requires=["gui", "cli", "notification", "storage"],
+    stack_size=6144,
+    fap_category="Games",
+    fap_version="0.8",
+    fap_author="Vice Link",
+    fap_description="Offline companion and VISE dashboard via USB or Bluetooth LE",
+)
