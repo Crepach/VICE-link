@@ -30,6 +30,9 @@ First time here? Press **OK** to step through the quick guide or **Back** to ski
 
 ### Things to try offline
 
+- Try all eight actions. Flirt, blow a kiss, tell a spicy joke, play Truth or Dare, grant a wish, start a chat, show affection or send a goodnight text. An accepted goodnight text starts six hours of sleep.
+- The **Local** page shows Mood, Trust, Love, Spark, Play and Energy. The pair's shared local bond averages both partners' Trust and Love. Each partner has ten keepsakes, ten badges and a journal of twelve entries.
+- There are 48 chat scenes across both roles. Choosing the second reply, keeping or missing a promise, or being away for twelve hours can lead to a follow-up. Letters and replies stay on the Flipper. They do not use the game's phone.
 - In **Actions**, choose **Start a Chat**. Pick one of three replies. You can reopen a conversation in **Journal** without earning the points twice.
 - Check **Inbox**. Each partner can have one letter waiting. You can leave a letter unanswered. After an argument, try a kind reply or **Show Affection**.
 - A **Promise** lasts three hours in real time, including time with the app closed. Fulfilling one gives an extra point. Missing one costs two. There are no background alerts.
@@ -60,15 +63,34 @@ The dashboard shows your speed, health, wanted level, engine condition and avail
 
 Close the in-game VISE menu before sending anything. Commands require LIVE and aren't queued for later. For **Top Favorite Car**, star a vehicle in VISE and leave space to your right. The bridge reads the first entry in `%LOCALAPPDATA%\VISE\favorites.json`. This vehicle and your pinned Flipper command are separate favorites.
 
+| # | Vice Menu | What it does |
+| --- | --- | --- |
+| 01 | Restore Health | Restores health for the active character. |
+| 02 | Refill Armour | Refills equipped armour and checks that the total increased. Equip a vest first. |
+| 03 | Clear Wanted | Removes the current wanted level. |
+| 04 | Repair Car | Repairs the current vehicle, including the tyres, engine, body and fuel tank. |
+| 05 | Refuel | Fills the current vehicle's tank. |
+| 06 | Invincible On | Enables invincibility for the active character. |
+| 07 | Invincible Off | Restores normal damage for that character. |
+| 08 | Noon | Sets the game clock to 12:00. |
+| 09 | Midnight | Sets the game clock to 00:00. |
+| 10 | Clear Sky | Requests clear weather. |
+| 11 | Rain | Requests rain. |
+| 12 | Sunrise | Sets the game clock to 06:00. |
+| 13 | To Waypoint | Tries to move the character or current vehicle to a map pin. Checks the ground, slope, water and connection first. |
+| 14 | Top Favorite Car | Requests the first vehicle in your VISE favorites. Leave room beside you. |
+
 **Sent to VISE** means the game received a request. Check the effect before repeating it. **Refill Armour** works on equipped parts only. A missing vest gives **Equip armour first**. Full or unchanged armour can show **Not verified**. **To Waypoint** needs a map pin, dry ground and a stable connection. If you see **Unsafe ground**, try a different spot. The [test notes](TEST_PLAN.md) list the live cases still open.
 
 **Trip** opens with **Left twice → OK**. Stop the car until the timer is armed, then accelerate to 100 km/h. Timing uses the frames received by the Flipper, so expect some variation. Change pages with **Left / Right** and scroll events with **Up / Down**. Try a 0–100 run in ten seconds, 30 seconds of smooth driving at 50–100 km/h or escaping a pursuit in the same car. Trip reactions can affect the partner's local mood. They don't spend transfer points.
+
+The last and best sprint times, completed challenges and eight most recent road events stay on the microSD card. The log shows reactions to chases, escapes, sprints, smooth driving, hard braking and engine damage.
 
 ## 5. Transfer relationship points
 
 **Start on a spare save and leave auto off.** On the Flipper, open **Settings** to see **Local bond** and **To sync**. The first is your progress with the companion. The second is your pending balance. **Game** on the LIVE home screen is the relationship in the loaded save.
 
-For example, with 56 in the game and +4.5 on the Flipper, the preview shows 60. After a successful transfer, +0.5 stays on the Flipper. Only the part that fits between 0 and 100 is applied. The app leaves temperament and reputation alone.
+Daily gains are capped at six points and losses at three. For example, with 56 in the game and +4.5 on the Flipper, the preview shows 60. After a successful transfer, +0.5 stays on the Flipper. Only the part that fits between 0 and 100 is applied. The app leaves temperament and reputation alone.
 
 1. With LIVE active, check the character, save and preview. Click **Apply to game** and confirm once.
 2. Wait for the result. Check the value in the game and the amount left on the Flipper. Save in a spare slot and reload to check that the change stuck.
@@ -83,4 +105,10 @@ If you see **Review transfer**, check the original and expected values. If the g
 - **SD ERR** — check free space and the card before transferring anything. Back up the entire data folder before attempting recovery.
 - **Removing Vice Link** — close the game and dashboard, disable the plugin and remove the FAP if you want. Keep your backups and sync history.
 
-[Project and source](https://github.com/Crepach/VICE-link) · [Test notes](https://github.com/Crepach/VICE-link/blob/main/docs/TEST_PLAN.md)
+## Trademarks and intellectual property
+
+Vice Link is an independent, unofficial fan project. It is not affiliated with, sponsored by, endorsed by or approved by Take-Two Interactive Software, Inc., Rockstar Games, Flipper Devices Inc. or the VISE developers.
+
+All third-party trademarks, names, logos, characters, artwork and other intellectual property belong to their respective rights holders. This includes the rights of Take-Two Interactive Software, Inc. and its affiliates in Grand Theft Auto, GTA and related characters and branding. The MIT license for Vice Link grants no rights to third-party material.
+
+[Full feature list](https://github.com/Crepach/VICE-link#what-you-can-do) · [Test notes](https://github.com/Crepach/VICE-link/blob/main/docs/TEST_PLAN.md)
