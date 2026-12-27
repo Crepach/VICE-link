@@ -2,6 +2,8 @@ param([switch]$Usb)
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
+    & .\build\Host.exe
+    if ($LASTEXITCODE) { throw 'Host guard tests failed' }
     & .\build\Protocol.exe
     if ($LASTEXITCODE) { throw 'Protocol test failed' }
     & .\build\Tests.exe

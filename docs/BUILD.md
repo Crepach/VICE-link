@@ -1,6 +1,6 @@
 # Building Vice Link
 
-For a normal install, use the [prebuilt ZIP](https://github.com/Crepach/VICE-link/raw/refs/heads/main/releases/ViceLink-0.8.1-win64-mntm012.zip). The steps below are for changing the code.
+For a normal install, use the [prebuilt ZIP](https://github.com/Crepach/VICE-link/raw/refs/heads/main/releases/ViceLink-1.0.0-win64-mntm012.zip). The steps below are for changing the code.
 
 On Windows x64, install Git, Python 3.11 or newer, PowerShell 7 and Visual Studio 2022 Build Tools with MSVC x64 and the Windows SDK. Close the dashboard before replacing its executable. Run these commands in PowerShell from the project root.
 

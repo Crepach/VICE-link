@@ -40,14 +40,17 @@ namespace ViceLink {
         static void SaveError(Form owner) {
             MessageBox.Show(owner,T("Язык доступен до закрытия окна.","Language selection lasts until you close this window."));
         }
-        static readonly string[] Ru={"","Лечение","Броня","Снять розыск","Ремонт","Заправка","Неуязвимость вкл","Неуязвимость выкл",
+        static readonly string[] Ru={"","Лечение","Пополнить броню","Снять розыск","Ремонт","Заправка","Неуязвимость вкл","Неуязвимость выкл",
             "Полдень","Полночь","Ясно","Дождь","Рассвет","К метке","Любимая машина"};
-        static readonly string[] En={"","Health","Armour","Clear wanted","Repair","Refuel","Invincibility on","Invincibility off",
+        static readonly string[] En={"","Health","Refill armour","Clear wanted","Repair","Refuel","Invincibility on","Invincibility off",
             "Noon","Midnight","Clear sky","Rain","Sunrise","To waypoint","Top favorite vehicle"};
         public static string ActionName(int id) { return T(Ru[id],En[id]); }
         public static string ActionResult(byte result) {
             return result==1?T("Проверено","Verified"):result==2?T("Передано в VISE","Sent to VISE"):
-                result==3?T("Отменено","Cancelled"):T("Нет подтверждения","Unverified");
+                result==3?T("Действие отменено","Cancelled"):
+                result==5?T("Броня не надета","Equip armour first"):
+                result==6?T("Нет безопасной опоры","Unsafe ground"):
+                result==7?T("Поставьте метку","Set a waypoint"):T("Нет подтверждения","Unverified");
         }
     }
 }

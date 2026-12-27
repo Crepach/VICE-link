@@ -1,33 +1,25 @@
-# What's next for Vice Link
+# Vice Link after 1.0
 
-## 0.8.1 so far
+## Done in 1.0
 
-Loading a save works again. USB, Bluetooth LE, reconnecting, manual and automatic relationship transfers and 12 of the 14 menu commands worked in the live test. The timer, interrupted runs, smooth driving and escaping a pursuit also passed. The [test notes](docs/TEST_PLAN.md) cover the remaining checks.
+- [x] Double the number of bilingual chat scenes. Let a promise, a long absence or a previous reply change the next chat. Keep recent follow-ups out of the rotation.
+- [x] Add an optional quick guide, clearer speaker labels, a command confirmation hint and separate local and game values.
+- [x] Redraw the Windows dashboard and add a read-only VISE folder check that also works with a manually selected installation.
+- [x] Check the armour total before reporting success. Handle an unequipped character without writing to empty slots.
+- [x] Improve waypoint load handling, keep the terrain checks and verify arrival when the game clears the pin.
+- [x] Check eight-event retention and partner names on the device after restarting offline.
+- [x] Build against the official release SDK. Test on a physical Flipper running Momentum, including USB and Bluetooth LE.
 
-## First, fix the two commands
+## Next live pass
 
-- [ ] **Refill Armour.** Try it with no armour equipped, with damaged armour and with a full set. Check the value after the request so the Flipper can tell you whether it actually changed.
-- [ ] **To Waypoint.** Find out which check cancels the move. Report a useful reason and retest on foot and in a car. Keep the checks for water, steep ground and a lost connection.
-- [ ] **Trip history.** Record more than eight events, close the app and reopen it offline. Check which events survived and whose reactions they show.
+- [ ] Try a damaged vest and a full one. Record the totals and the visible effect on each.
+- [ ] Check a real waypoint on dry ground, on foot and in a stopped vehicle. Check a cancelled move and height after arrival.
+- [ ] Repeat manual transfer, reload and BLE reconnect with the final 1.0 files on a spare save.
 
-## Conversations
+## Later
 
-This is the part I want to spend the most time on. Jason and Lucia should sound different even if you cover up the names.
+- [ ] Give each character more than one follow-up to the same promise and vary the first message after a break.
+- [ ] Show the reason for an unavailable command directly in the list.
+- [ ] Check the app on official firmware hardware if a second device is available.
 
-- [ ] Rewrite the everyday exchanges in English and Russian. Give both characters their own ways of flirting, joking, getting annoyed and making up.
-- [ ] Add more follow-up lines. Let an earlier choice, a kept promise or a long absence change how the next conversation starts.
-- [ ] Cut down on repeats during short sessions. Play through both roles offline and check the line breaks on a real Flipper.
-
-## Using it on a Flipper
-
-- [ ] Make it easier to follow who asked the question, which reply you're picking and how the other person reacted.
-- [ ] Review the buttons and back navigation across the inbox, journal and Vice Menu. Show when a command needs a second press.
-- [ ] Make the difference between offline progress, pending points and the in-game value clearer on the small screen.
-
-## Windows app and smaller fixes
-
-- [ ] Tidy up the layout, spacing and text in both languages. Put connection status, the active character and transfer controls where you can see them at a glance.
-- [ ] Give useful feedback when the Flipper disconnects, a save needs review or a command can't run.
-- [ ] Keep checking USB and Bluetooth reconnects, old SD profiles and short labels as the UI changes.
-
-These are plans. No release date yet.
+The [test notes](docs/TEST_PLAN.md) separate game results from simulations.

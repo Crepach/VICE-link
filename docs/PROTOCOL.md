@@ -1,6 +1,6 @@
 # Vice Link protocol 4
 
-The 0.8 app keeps the 20-byte version 4 frame. Two extra command bits travel in the unused part of a LIVE packet when there's no transfer receipt. Letters, journals, deadlines and collections stay on the SD card. Only the net change in half points is available for transfer. Demo uses a separate profile with zero transaction ID and zero pending balance.
+The 1.0 app keeps the 20-byte version 4 frame. Two extra command bits travel in the unused part of a LIVE packet when there's no transfer receipt. Letters, journals, deadlines and collections stay on the SD card. Only the net change in half points is available for transfer. Demo uses a separate profile with zero transaction ID and zero pending balance.
 
 ## VISE to Windows
 
@@ -76,7 +76,9 @@ The bridge requires authorization and journals the transfer first. The plugin re
 
 `Local\ViceLink.Menu.2` has six 64-bit words for PID, request, response, availability, model key and request heartbeat. The request and response use the same timestamp in their upper halves. Request bits 0–7 hold the ID, 8–9 the hero, 10–15 the marker masked from 0xA000 and 16–31 the context. Availability includes a bit per command, the context and frame timestamp. The session, hero, actor, vehicle, waypoint and top favorite model can change that context.
 
-IDs 1–14 in order are health, armour, clear wanted, repair, fuel, invincibility on, invincibility off, noon, midnight, clear weather, rain, sunrise, waypoint and favorite car. The corresponding bit is `1 << (ID - 1)`. Results are 0 pending, 1 verified, 2 sent, 3 blocked and 4 unknown.
+IDs 1–14 in order are health, armour, clear wanted, repair, fuel, invincibility on, invincibility off, noon, midnight, clear weather, rain, sunrise, waypoint and favorite car. The corresponding bit is `1 << (ID - 1)`. Results are 0 pending, 1 verified, 2 sent, 3 blocked, 4 unknown, 5 no equipped armour, 6 unsafe ground and 7 missing waypoint. The result uses bits 4 through 6 of byte 18. Bit 7 is independent. Use a matching 1.0 FAP and bridge because 0.8 rejects the new results.
+
+Armour uses the positive capacities of equipped zones and verifies an increase in the total on a later tick. Waypoint travel waits for collision, rejects water and steep ground and checks arrival against the original entity. A pin that clears after movement is ignored until verification finishes. A pin lost before movement cancels the request.
 
 The Flipper sends a confirmed command once. Standby and Demo have zero masks and results. The bridge checks the fresh frame, PID, role and context. The plugin rejects replays, requests older than 750 ms and invalid contexts. Commands 13 and 14 also need a heartbeat with the request timestamp in the high half and the last exchange time in the low half. A 950 ms interruption cancels preparation. These commands do not use the relationship journal.
 

@@ -69,6 +69,10 @@ int main(void) {
         data[i]^=1; assert(!decode_frame(data,&f)); data[i]^=1;
     }
     assert(!can_run(&f,Heal));
+    for(unsigned code=NoArmour;code<=LostPin;++code) {
+        data[18]=(uint8_t)(code<<4); data[19]=checksum(data);
+        assert(decode_frame(data,&f) && f.result==code && !f.new_context);
+    }
     data[17]=255; data[18]=31; data[19]=checksum(data);
     assert(decode_frame(data,&f) && can_run(&f,Heal) && can_run(&f,Repair) && can_run(&f,Sunrise));
     assert(f.result==Checked && !can_run(&f,13) && !can_run(&f,0));

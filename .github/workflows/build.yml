@@ -21,6 +21,6 @@ jobs:
       - run: ./scripts/package.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: vice-link-0.8.1
+          name: vice-link-1.0.0
           path: dist/*.zip
           if-no-files-found: error

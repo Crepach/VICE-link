@@ -14,6 +14,7 @@ static bool playing = true;
 static unsigned id;
 static bool fail_speed = false, locked = false;
 static unsigned value = 76, writes = 0;
+static bool hasVest=true;
 static unsigned hp=150,stars=3,hour=9,events=0,armour=0,tyres=0;
 static float engine=.83f;
 static bool pin=false,scene=false,submerged=false;
@@ -47,7 +48,7 @@ static const char* const getters[] = {
     "STREAMING::IS_LOAD_SCENE_LOADED","STREAMING::LOAD_SCENE_STOP","ENTITY::SET_ENTITY_COORDS_NO_OFFSET",
     "ENTITY::GET_ENTITY_HEADING","STREAMING::IS_MODEL_VALID","STREAMING::IS_MODEL_A_VEHICLE",
     "STREAMING::REQUEST_MODEL","STREAMING::HAS_MODEL_LOADED","STREAMING::SET_MODEL_AS_NO_LONGER_NEEDED",
-    "VISE::_CREATE_VEHICLE"
+    "VISE::_CREATE_VEHICLE","STREAMING::SET_FOCUS_POS_AND_VEL","STREAMING::CLEAR_FOCUS"
 };
 static vise_status_t invoke(void*, uint64_t which, vise_native_ctx_v1* c) {
     assert(c->size == sizeof(*c));
@@ -87,9 +88,12 @@ static vise_status_t invoke(void*, uint64_t which, vise_native_ctx_v1* c) {
              ++writes; value = unsigned(c->args[0]); break;
     case 23: assert(c->arg_count==7 && c->args[0]==10 && c->args[2]==200 && !c->args[6]);
              hp=200; ++events; break;
-    case 24: assert(c->arg_count==3 && c->args[2]<6); c->returns[0]=std::bit_cast<uint32_t>(100.f); break;
+    case 24: assert(c->arg_count==3 && c->args[2]<6); c->returns[0]=std::bit_cast<uint32_t>(hasVest?100.f:-1.f); break;
     case 25: assert(c->arg_count==5 && c->args[0]==10 && c->args[3]==armour && !c->args[4]);
              if(++armour==6) ++events; break;
+    case 26: assert(c->arg_count==2); c->returns[0]=std::bit_cast<uint32_t>(float(armour)*100.f); break;
+    case 57: assert(scene && c->arg_count==4); break;
+    case 58: assert(!scene && !c->arg_count); break;
     case 27: assert(c->arg_count==2 && c->args[0]==10); stars=0; ++events; break;
     case 28: assert(c->arg_count==2 && c->args[0]==20); ++events; break;
     case 29: assert(c->arg_count==3 && c->args[0]==20 && c->args[2]==tyres); ++tyres; break;
@@ -114,10 +118,12 @@ static vise_status_t invoke(void*, uint64_t which, vise_native_ctx_v1* c) {
     case 43: assert(c->arg_count==3); *reinterpret_cast<float*>(c->args[2])=20.f;
              c->returns[0]=submerged; break;
     case 44: assert(c->arg_count==2); break;
-    case 45: case 47: c->returns[0]=scene; break;
+    case 45: c->returns[0]=scene; break;
+    case 47: c->returns[0]=0; break; // Readiness may lag usable ground collision.
     case 46: assert(!scene && c->arg_count==4); scene=true; c->returns[0]=1; break;
     case 48: assert(scene); scene=false; break;
     case 49: assert(c->arg_count==8 && c->args[0]==20 && !submerged && scene && pin);
+             pin=false; // Reaching the destination clears the marker before verification.
              location=c->args[2]; altitude=c->args[3];
              assert(altitude==std::bit_cast<uint32_t>(11.f)); ++events; break;
     case 50: assert(c->arg_count==2); c->returns[0]=0; break;
@@ -209,6 +215,10 @@ int main(int argc, char** argv) {
     bad(context|0xa10d,GetTickCount());
     bad(context|0xa101,GetTickCount()-200);
     auto step=[](){ tick(cookie,.12); Sleep(115); };
+    hasVest=false;
+    a[1]=LONG64((uint64_t(GetTickCount())<<32)|context|0xa102u);
+    step(); assert(!armour && DWORD(a[2])==5); hasVest=true;
+    puts("PASS: missing vest reports unavailable without writing any zone");
     pin=true; step();
     auto requestPin=[&]() {
         DWORD t=GetTickCount();
@@ -216,8 +226,10 @@ int main(int argc, char** argv) {
         a[1]=LONG64((uint64_t(t)<<32)|(uint32_t(a[3])&0xffff0000u)|0xa10du);
         step(); assert(scene);
     };
-    requestPin(); submerged=true; step(); assert(!events); pin=false; step();
-    assert(!events && !scene && DWORD(a[2])==3); submerged=false; pin=true; step();
+    requestPin(); submerged=true;
+    for(int i=0;i<10;i++) { a[5]=(a[5]&~0xffffffffLL)|GetTickCount(); step(); assert(!events); }
+    pin=false; step();
+    assert(!events && !scene && DWORD(a[2])==7); submerged=false; pin=true; step();
     requestPin(); a[5]=0; step(); assert(!events && !scene && DWORD(a[2])==3);
     pin=false; step();
     puts("PASS: unsafe ground, lost marker and expired link cancel teleport");

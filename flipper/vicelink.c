@@ -48,7 +48,8 @@ typedef struct {
     Trip trip[2];
     uint8_t road_page,road_index;
     bool road_error;
-    uint32_t received, feedback, now;
+    uint32_t received, feedback, now, opened;
+    uint8_t guide;
     uint8_t page, role, selected, choice, result;
     bool ble, alert, dirty, failed, starting, radio_error;
     char name[10];
@@ -336,7 +337,7 @@ static void draw_home(Canvas* c, Model* m, uint32_t t) {
         const char* temp[]={"?",TR("НИЗК.","LOW"),TR("СРЕД.","MED"),TR("ВЫС.","HIGH")};
         label(c,41,23,TR("ТЕМП.","TEMP"));
         end_label(c,23,temp[f.temper]);
-        label(c,41,35,TR("СВЯЗЬ","BOND"));
+        label(c,41,35,TR("ИГРА","GAME"));
         meter(c,74,28,26,f.bond);
         if(f.bond<=100) snprintf(text,sizeof(text),"%u",(unsigned)f.bond);
         else strcpy(text,"?");
@@ -406,7 +407,7 @@ static void draw_conversation(Canvas* c,Model* m) {
     } else {
         strip(c,0,you,TR("ВЫ","YOU"));
         two_lines(c,20,your_line);
-        strip(c,32,partner,TR("ОТВЕТ","REPLY"));
+        strip(c,32,partner,m->page==Playback?TR("АРХИВ","REPLAY"):TR("ОТВЕТ  OK >","REPLY  OK >"));
         const char* reply=a==Chat?TX(scene->replies[m->choice]):
             (a==Dare && m->result==Cool)?TX(turn->partner):
             m->result>=Cool?TX(setbacks[m->role-1][m->result-Cool]):TX(turn->partner);
@@ -418,7 +419,7 @@ static void draw_conversation(Canvas* c,Model* m) {
 #include "drive_ui.h"
 
 static const Line cheats[CommandCount] = {
-    {"",""},{"ЛЕЧЕНИЕ","RESTORE HEALTH"},{"БРОНЯ","REFILL ARMOUR"},
+    {"",""},{"ЛЕЧЕНИЕ","RESTORE HEALTH"},{"ПОПОЛНИТЬ БРОНЮ","REFILL ARMOUR"},
     {"СНЯТЬ РОЗЫСК","CLEAR WANTED"},{"РЕМОНТ МАШИНЫ","REPAIR CAR"},{"ЗАПРАВИТЬ","REFUEL"},
     {"НЕУЯЗВИМОСТЬ ВКЛ","INVINCIBLE ON"},{"НЕУЯЗВИМОСТЬ ВЫКЛ","INVINCIBLE OFF"},
     {"ПОЛДЕНЬ","NOON"},{"ПОЛНОЧЬ","MIDNIGHT"},{"ЯСНО","CLEAR SKY"},{"ДОЖДЬ","RAIN"},
@@ -439,7 +440,7 @@ static void draw_commands(Canvas* c, Model* m) {
             if(!can_run(&m->frame,id)) label(c,118,y,"-");
             canvas_set_color(c,ColorBlack);
         }
-        middle(c,62,TR("ДОЛГО OK - ИЗБР.","HOLD OK - FAVORITE"));
+        middle(c,62,TR("OK X2  ДОЛГО ИЗБР.","OK X2  HOLD TO PIN"));
     } else {
         strip(c,0,"VICE MENU",m->frame.mode=='L'?"LIVE":m->frame.mode=='D'?"DEMO":"OFFLINE");
         middle(c,25,TX(cheats[m->current]));
@@ -450,7 +451,8 @@ static void draw_commands(Canvas* c, Model* m) {
             middle(c,61,TR("OK ДА   НАЗАД НЕТ","OK YES   BACK NO"));
         } else {
             const char* status[]={"",TR("ПРОВЕРЕНО","VERIFIED"),TR("ВЫЗОВ ПЕРЕДАН","SENT TO VISE"),
-                TR("ОТМЕНЕНО","CANCELLED"),TR("НЕТ ПОДТВЕРЖДЕНИЯ","NOT VERIFIED"),TR("ОЖИДАНИЕ...","WAITING..."),
+                TR("ОТМЕНЕНО","CANCELLED"),TR("НЕТ ПОДТВЕРЖДЕНИЯ","NOT VERIFIED"),TR("НАДЕНЬТЕ БРОНЮ","EQUIP ARMOUR FIRST"),
+                TR("НЕТ ОПОРЫ","UNSAFE GROUND"),TR("ПОСТАВЬТЕ МЕТКУ","SET A WAYPOINT"),TR("ОЖИДАНИЕ...","WAITING..."),
                 TR("НУЖНА ИГРА","LIVE ONLY"),TR("НУЖНА МАШИНА","GET IN A VEHICLE"),TR("НЕДОСТУПНО","UNAVAILABLE")};
             middle(c,42,status[m->cmd_result]);
             if(m->cmd_result!=Waiting) middle(c,61,TR("OK - К СПИСКУ","OK - BACK TO LIST"));
@@ -467,10 +469,44 @@ static void draw(Canvas* c, void* context) {
     Frame f=m->frame;
     canvas_clear(c);
     canvas_set_font(c,FontSecondary);
+    if(m->opened && now-m->opened<furi_ms_to_ticks(720)) {
+        uint32_t elapsed=now-m->opened;
+        portrait(c,9,10,false,true,false,false,now);
+        portrait(c,84,10,true,true,false,false,now);
+        heart(c,60,21-(elapsed/120)%6);
+        for(int i=0;i<2;++i) {
+            int x=i?100:3;
+            canvas_draw_line(c,x,51,x+23,51);
+            canvas_draw_line(c,x+5,54,x+18,54);
+        }
+        middle(c,55,"VICE LINK 1.0");
+        return;
+    }
+    if(m->guide) {
+        char number[8];
+        snprintf(number,sizeof(number),"%u/3",(unsigned)m->guide);
+        strip(c,0,TR("КАК ИГРАТЬ","QUICK GUIDE"),number);
+        if(m->guide==1) {
+            middle(c,22,TR("ВЫБЕРИТЕ СВОЮ РОЛЬ","PICK YOUR ROLE"));
+            middle(c,34,TR("НА ЭКРАНЕ НАПАРНИК","SEE YOUR PARTNER"));
+            middle(c,46,TR("OK МЕНЮ  v СМЕНА","OK MENU  v SWITCH"));
+        } else if(m->guide==2) {
+            middle(c,22,TR("< > ЛИСТАТЬ ЭКРАНЫ","< > CHANGE TABS"));
+            middle(c,34,TR("OK ЧАТ И ПОЧТА","OK CHAT AND MAIL"));
+            middle(c,46,TR("ДОЛГО НАЗАД - ВЫХОД","HOLD BACK TO EXIT"));
+        } else {
+            middle(c,22,TR("БЕЗ ПК МОЖНО ИГРАТЬ","PLAY OFFLINE ANYTIME"));
+            middle(c,34,TR("ИГРА НА ПК + VISE","LIVE NEEDS PC + VISE"));
+            middle(c,46,TR("ПЕРЕНОС БАЛЛОВ НА ПК","SYNC POINTS FROM PC"));
+        }
+        canvas_draw_line(c,0,52,127,52);
+        middle(c,62,m->guide==3?TR("OK ГОТОВО","OK DONE"):TR("OK ДАЛЬШЕ","OK NEXT"));
+        return;
+    }
     if(m->page==Language) {
-        strip(c,0,"ЯЗЫК","LANGUAGE");
-        row(c,28,!m->lang,"РУССКИЙ");
-        row(c,43,m->lang,"ENGLISH");
+        strip(c,0,"LANGUAGE","ЯЗЫК");
+        row(c,28,m->lang,"ENGLISH");
+        row(c,43,!m->lang,"РУССКИЙ");
         middle(c,61,m->lang?"OK - SELECT":"OK - ВЫБРАТЬ");
         return;
     }
@@ -479,17 +515,18 @@ static void draw(Canvas* c, void* context) {
     if(m->page==DriveView) { draw_trip(c,m); return; }
     if(m->page>=Hub) { draw_local(c,m); return; }
     if(m->page>=Commands) { draw_commands(c,m); return; }
-    const char* titles[]={name(m,3-m->role),"VICE MENU",TR("ШКАЛЫ","STATS"),TR("ДНЕВНИК","JOURNAL"),
+    const char* titles[]={name(m,3-m->role),"VICE MENU",TR("НА ФЛИП.","LOCAL"),TR("ДНЕВНИК","JOURNAL"),
         TR("ПРИБОРЫ","DASH"),TR("ПОЕЗДКА","TRIP"),TR("НАСТРОЙКИ","SETTINGS")};
     const char* state=m->failed || m->options_error || m->road_error?"SD ERR":f.mode=='D'?"DEMO":
         f.mode=='L'?(f.menu?"MENU":"LIVE"):f.mode=='W'?(m->ble?"BLE":"USB"):m->ble?"BLE ?":"OFFLINE";
     const char* help=TR("OK ДИАЛОГ","OK TALK");
     if(m->page==Preferences) {
         strip(c,0,TR("НАСТРОЙКИ","SETTINGS"),state);
-        row(c,23,m->setting==0,TR("ЯЗЫК / LANGUAGE","LANGUAGE / ЯЗЫК"));
-        row(c,36,m->setting==1,m->ble?TR("СВЯЗЬ - BLE","LINK - BLE"):TR("СВЯЗЬ - USB","LINK - USB"));
-        row(c,49,m->setting==2,m->profile.mute?TR("СИГНАЛЫ ВЫКЛ","ALERTS OFF"):TR("СИГНАЛЫ ВКЛ","ALERTS ON"));
-        middle(c,62,m->starting?"...":m->radio_error?"BLE ERR":m->ble?m->name:TR("OK ИЗМЕНИТЬ","OK CHANGE"));
+        row(c,20,m->setting==0,TR("ЯЗЫК / LANGUAGE","LANGUAGE / ЯЗЫК"));
+        row(c,31,m->setting==1,m->ble?TR("СВЯЗЬ - BLE","LINK - BLE"):TR("СВЯЗЬ - USB","LINK - USB"));
+        row(c,42,m->setting==2,m->profile.mute?TR("СИГНАЛЫ ВЫКЛ","ALERTS OFF"):TR("СИГНАЛЫ ВКЛ","ALERTS ON"));
+        row(c,53,m->setting==3,TR("КАК ИГРАТЬ","QUICK GUIDE"));
+        middle(c,64,m->starting?"...":m->radio_error?"BLE ERR":m->ble?m->name:TR("OK ИЗМЕНИТЬ","OK CHANGE"));
         return;
     }
     if(m->page==List) {
@@ -549,13 +586,14 @@ static void draw(Canvas* c, void* context) {
     } else if(m->page==Settings) {
         label(c,3,23,TR("СВЯЗЬ","LINK"));
         end_label(c,23,m->ble?m->name:"USB");
-        label(c,3,36,TR("БАЛАНС","PENDING"));
+        label(c,3,36,TR("К ПЕРЕНОСУ","TO SYNC"));
         int d=current_profile(m)->pending;
         char text[24];
         snprintf(text,sizeof(text),"%c%d.%d",d<0?'-':'+',abs(d)/2,abs(d)%2?5:0);
         right(c,125,36,text);
-        label(c,3,48,TR("ЯЗЫК","LANGUAGE"));
-        end_label(c,48,TR("РУССКИЙ","ENGLISH"));
+        label(c,3,48,TR("НА ФЛИППЕРЕ","LOCAL BOND"));
+        snprintf(text,sizeof(text),"%u/100",(unsigned)closeness(current_profile(m)));
+        right(c,125,48,text);
         help=TR("OK НАСТРОИТЬ","OK SETTINGS");
     } else {
         if(m->page==Journey) statistics(c,m);
@@ -574,6 +612,7 @@ static void check_command(Model* m,uint32_t now,bool confirmed) {
     m->page=Outcome;
     if(m->frame.mode!='L' || !m->role) m->cmd_result=NeedLive;
     else if(!m->frame.driving && (m->current==Repair || m->current==Refuel)) m->cmd_result=NeedCar;
+    else if(m->current==Waypoint && !m->frame.menu && !can_run(&m->frame,Waypoint)) m->cmd_result=LostPin;
     else if(!can_run(&m->frame,m->current) ||
             now-m->received>furi_ms_to_ticks(900)) m->cmd_result=Unavailable;
     else if(!confirmed) {
@@ -592,6 +631,14 @@ static bool handle_key(Model* m, Key press, uint32_t t) {
     bool up=key==InputKeyUp, down=key==InputKeyDown;
     bool left=key==InputKeyLeft, right_key=key==InputKeyRight;
     m->feedback=0;
+    m->opened=0;
+    if(m->guide) {
+        if(press.held) return back;
+        if(back) m->guide=0;
+        else if(left || up) { if(m->guide>1) --m->guide; }
+        else if(ok || right_key || down) m->guide=(m->guide+1)%4;
+        return false;
+    }
     if(press.held) {
         if(ok && m->page==Commands) {
             m->options.favorite=m->options.favorite==m->current?0:m->current;
@@ -622,16 +669,18 @@ static bool handle_key(Model* m, Key press, uint32_t t) {
                 m->options.language=m->lang?English:Russian;
                 m->options_dirty=true;
             }
+            if(first) m->guide=1;
             m->page=first?(playing(m)?Home:Pick):Preferences;
             m->choice=m->profile.last_hero-1;
         }
     } else if(m->page==Preferences) {
         if(back) m->page=!playing(m) && !m->role?Pick:Settings;
-        if(up || down) m->setting=(m->setting+(up?2:1))%3;
+        if(up || down) m->setting=cycle_index(m->setting,4,up);
         if(ok) {
             if(m->setting==0) { m->lang=m->options.language==English; m->page=Language; }
             else if(m->setting==1) m->starting=true;
-            else { m->profile.mute^=1; m->dirty=true; }
+            else if(m->setting==2) { m->profile.mute^=1; m->dirty=true; }
+            else m->guide=1;
         }
     } else if(m->page==Commands) {
         if(back) m->page=Vice;
@@ -738,11 +787,12 @@ int32_t vicelink_app(void* args) {
     if(saved_struct_load(OPTIONS_FILE,&saved,sizeof(saved),0x57,1) &&
        saved.language>=Russian && saved.language<=English && saved.favorite<CommandCount)
         m->options=saved;
-    m->lang=m->options.language==English;
+    m->lang=m->options.language!=Russian;
     for(int i=1;i<=2;++i)
         for(int a=0;a<ActionCount;++a) m->variants[0][i][a]=(m->profile.buddy[i].last+a)%3;
     switch_role(m,0);
     m->choice=m->profile.last_hero-1;
+    m->opened=furi_get_tick();
     Gui* gui=furi_record_open(RECORD_GUI);
     NotificationApp* notifications=furi_record_open(RECORD_NOTIFICATION);
     ViewPort* vp=view_port_alloc();

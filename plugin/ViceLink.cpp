@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdio>
 #include <string_view>
 
 // VISE owns the script thread. No serial I/O, file writes or waits in on_tick.
@@ -121,11 +122,11 @@ uint32_t social(NativeHandle player, unsigned hero) noexcept {
 namespace quick {
 enum Action : unsigned { Heal=1, Armour, ClearWanted, Repair, Refuel, ShieldOn,
     ShieldOff, Noon, Midnight, ClearSky, Rain, Sunrise, Waypoint, FavoriteCar };
-enum Status : unsigned { Verified=1, Sent, Blocked, Unknown };
+enum Status : unsigned { Verified=1, Sent, Blocked, Unknown, NoArmour, UnsafeGround, LostPin };
 enum Operation { SetHealth, MaxArmour, SetArmour, TotalArmour, Clear, Fix, Tyre, Motor, Body,
     Tank, Fuel, Shield, SetTime, Hour, Weather, PinActive, PinCoords, Ground, Water, Collision,
     SceneActive, StartScene, SceneReady, StopScene, Position, Heading, ValidModel, IsVehicle,
-    RequestModel, LoadedModel, ReleaseModel, CreateCar, Size };
+    RequestModel, LoadedModel, ReleaseModel, CreateCar, SetFocus, ClearFocus, Size };
 constexpr std::array<std::string_view, Size> functions{
     "ENTITY::SET_ENTITY_HEALTH", "PED::_GET_PED_MAX_ARMOUR_ON_BODY_PART",
     "PED::_FORCE_SET_PED_ARMOUR_ON_BODY_PART", "PED::_GET_PED_TOTAL_ARMOUR",
@@ -140,7 +141,7 @@ constexpr std::array<std::string_view, Size> functions{
     "STREAMING::IS_LOAD_SCENE_LOADED","STREAMING::LOAD_SCENE_STOP","ENTITY::SET_ENTITY_COORDS_NO_OFFSET",
     "ENTITY::GET_ENTITY_HEADING","STREAMING::IS_MODEL_VALID","STREAMING::IS_MODEL_A_VEHICLE",
     "STREAMING::REQUEST_MODEL","STREAMING::HAS_MODEL_LOADED","STREAMING::SET_MODEL_AS_NO_LONGER_NEEDED",
-    "VISE::_CREATE_VEHICLE"
+    "VISE::_CREATE_VEHICLE","STREAMING::SET_FOCUS_POS_AND_VEL","STREAMING::CLEAR_FOCUS"
 };
 struct Channel {
     HANDLE mapping{};
@@ -152,7 +153,9 @@ struct Channel {
     uint32_t mask{},generation{};
     uint64_t model{},requestedModel{};
     vise::Vec3 pin{},destination{};
-    bool hasPin{},scene{},moved{};
+    bool hasPin{},scene{},moved{},focus{};
+    float armourBefore{},lastTotal{};
+    unsigned band{};
 };
 Channel menu;
 
@@ -164,7 +167,7 @@ void open() noexcept {
         if(available) menu.mask |= 1u << (id-1);
     };
     enable(Heal,ids[SetHealth]!=0);
-    enable(Armour,ids[MaxArmour] && ids[SetArmour]);
+    enable(Armour,ids[MaxArmour] && ids[SetArmour] && ids[TotalArmour]);
     enable(ClearWanted,ids[Clear]!=0);
     enable(Repair,ids[Fix] && ids[Tyre] && ids[Motor] && ids[Body] && ids[Tank]);
     enable(Refuel,ids[Fuel]!=0);
@@ -200,6 +203,13 @@ bool invoke(Operation op,NativeCall& call) noexcept {
 unsigned hour(unsigned id) noexcept {
     return id==Noon?12u:id==Sunrise?6u:0u;
 }
+float armourTotal() noexcept {
+    NativeCall call;
+    call.push_handle(menu.player);
+    if(!invoke(TotalArmour,call) || !call.ctx.return_count) return -1.f;
+    float total=call.return_f32();
+    return std::isfinite(total) && total>=0 ? total : -1.f;
+}
 unsigned apply(unsigned id) noexcept {
     NativeCall call;
     auto ped=menu.player, veh=menu.vehicle;
@@ -215,6 +225,8 @@ unsigned apply(unsigned id) noexcept {
         return invoke(SetHealth,call)?0u:Unknown;
     }
     if(id==Armour) {
+        menu.armourBefore=menu.lastTotal=armourTotal();
+        if(menu.armourBefore<0) return Unknown;
         std::array<float,6> zones{};
         bool equipped=false;
         for(int i=0;i<6;++i) {
@@ -226,16 +238,18 @@ unsigned apply(unsigned id) noexcept {
             zones[i]=cap.return_f32();
             if(zones[i]>0) equipped=true;
         }
+        // A missing vest reports -1 on every part. Never synthesize a capacity.
+        if(!equipped) return NoArmour;
         for(int i=0;i<6;++i) {
-            if(equipped && zones[i]<=0) continue;
+            if(zones[i]<=0) continue;
             NativeCall set;
             set.push_handle(ped);
-            set.push_f32(equipped?zones[i]:100.f);
+            set.push_f32(zones[i]);
             set.push_i32(i);
             set.push_bool(false);
             if(!invoke(SetArmour,set)) return Unknown;
         }
-        return Sent;
+        return 0;
     }
     if(id==ClearWanted) {
         call.push_handle(ped);
@@ -288,6 +302,12 @@ bool observed(unsigned id,uint32_t player) noexcept {
     return invoke(Hour,clock) && clock.ctx.return_count && clock.return_u32()==hour(id);
 }
 void reply(unsigned result) noexcept {
+    if(menu.pending==Armour) {
+        char msg[110]{};
+        std::snprintf(msg,sizeof(msg),"[ViceLink] armour before %.2f after %.2f result %u",
+            menu.armourBefore,menu.lastTotal,result);
+        session.host.log(VISE_LOG_INFO,msg);
+    }
     cleanup();
     InterlockedExchange64(menu.box+2,LONG64((uint64_t(menu.request)<<32)|result));
     menu.pending=0;
@@ -300,10 +320,17 @@ void service(DWORD now,uint32_t player,NativeHandle ped,NativeHandle veh) noexce
     vise::Vec3 pin{};
     const bool settled=live && menu.generation==session.active && menu.player==ped;
     bool hasPin=settled && readPin(pin);
+    // The map clears the waypoint on arrival. Keep the request context stable
+    // until the next position sample confirms the move.
+    if(!hasPin && settled && menu.pending==Waypoint && menu.moved) {
+        hasPin=menu.hasPin;
+        pin=menu.pin;
+    }
     uint64_t model=uint64_t(InterlockedCompareExchange64(menu.box+4,0,0));
     const bool changed=menu.hero!=hero || menu.vehicle!=veh || menu.player!=ped ||
         menu.generation!=session.active || hasPin!=menu.hasPin || menu.model!=model ||
         (hasPin && std::hypot(pin.x-menu.pin.x,pin.y-menu.pin.y)>0.25f);
+    const bool sameAnchor=menu.generation==session.active && menu.player==ped && menu.vehicle==veh;
     if(changed) {
         menu.context=menu.context%65535+1;
         menu.hero=hero;
@@ -321,9 +348,18 @@ void service(DWORD now,uint32_t player,NativeHandle ped,NativeHandle veh) noexce
     InterlockedExchange64(menu.box+3,LONG64((uint64_t(now)<<32)|(menu.context<<16)|mask));
     if(menu.pending) {
         if(menu.pending>=Waypoint) {
-            unsigned result=(!live || changed || !freshRequest(now))?(menu.moved?Unknown:Blocked):advanceTravel(now);
+            // Arrival may clear the marker. Verify the same entity after moving.
+            unsigned result=(!live || !freshRequest(now))?(menu.moved?Unknown:Blocked):
+                menu.moved ? (sameAnchor?advanceTravel(now):Unknown) :
+                changed ? (menu.pending==Waypoint && !hasPin?LostPin:Blocked) : advanceTravel(now);
             if(result) reply(result);
         } else if(changed || !live) reply(Unknown);
+        else if(menu.pending==Armour) {
+            menu.lastTotal=armourTotal();
+            const DWORD elapsed=now-menu.since;
+            if(elapsed>=200 && menu.lastTotal>menu.armourBefore) reply(Verified);
+            else if(elapsed>=750) reply(menu.lastTotal==0.f?NoArmour:Unknown);
+        }
         else if(observed(menu.pending,player)) reply(Verified);
         else if(DWORD(now-menu.since)>750) reply(Unknown);
         return;
@@ -480,7 +516,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
        std::string_view(target.build.data, target.build.len) != "1.0.2.1"sv)
         return VISE_ERR_NOT_SUPPORTED;
 
-    vise::fill_info(info, "ViceLink", "0.8.1", "Vice Link");
+    vise::fill_info(info, "ViceLink", "1.0.0", "Vice Link");
     session.host = api;
     session.generation=GetTickCount();
     for(size_t i = 0; i < Count; ++i) {
@@ -515,7 +551,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     quick::open();
     const auto result = api.register_tick(on_tick, nullptr, &session.tick);
     if(result != VISE_OK) { release(); return result; }
-    api.log(VISE_LOG_INFO, "[ViceLink] 0.8.1 telemetry ready");
+    api.log(VISE_LOG_INFO, "[ViceLink] 1.0.0 telemetry ready");
     return VISE_OK;
 }
 

@@ -4,9 +4,9 @@ I wanted a reason to carry my Flipper Zero after closing GTA VI. So I made a lit
 
 It also works as a small dashboard and a remote for VISE in single-player. English and Russian are both built in.
 
-**[Download Vice Link 0.8.1 for Windows and Flipper Zero](https://github.com/Crepach/VICE-link/raw/refs/heads/main/releases/ViceLink-0.8.1-win64-mntm012.zip)** · [Installation and controls](docs/QUICKSTART.md) · [What's next](PLAN.md)
+**[Download Vice Link 1.0.0 for Windows and Flipper Zero](https://github.com/Crepach/VICE-link/raw/refs/heads/main/releases/ViceLink-1.0.0-win64-mntm012.zip)** · [PC files only](https://github.com/Crepach/VICE-link/raw/refs/heads/main/releases/ViceLink-1.0.0-pc.zip) · [Installation and controls](docs/QUICKSTART.md) · [What's next](PLAN.md)
 
-<img src="docs/letter-en.png" width="248" alt="A message from Lucia"> <img src="docs/chat-en.png" width="248" alt="Lucia replying to Jason"> <img src="docs/menu-en.png" width="248" alt="Vice Menu shortcuts">
+<img src="flipper/screenshots/home.png" width="248" alt="Lucia with unread mail"> <img src="flipper/screenshots/chat.png" width="248" alt="Choosing a reply as Jason"> <img src="flipper/screenshots/menu.png" width="248" alt="Vice Menu shortcuts">
 
 ## Getting started
 
@@ -18,7 +18,11 @@ It also works as a small dashboard and a remote for VISE in single-player. Engli
 
 The build I tested uses Windows x64, .NET Framework 4.8, game build 1.0.2.1, [VISE 0.9.7](https://github.com/letilav0/VISE/tree/v0.9.7) and [Momentum mntm-012](https://github.com/Next-Flip/Momentum-Firmware/releases/tag/mntm-012) on a Flipper Zero with a microSD card. The game, launcher, firmware and VISE are separate downloads.
 
-**Upgrading from 0.8.0?** Replace the Windows app and plugin together. The old plugin could hang the game while loading a save. The Flipper app still says 0.8. That's expected.
+**Upgrading from 0.8?** Back up the entire Flipper data folder before updating all three files. The 1.0 app reads your previous profile. Older builds may reject a profile containing new conversations.
+
+## New in 1.0
+
+There are now 48 chat scenes with three replies each. Miss a promise or stay away for a while and your partner may bring it up. Both languages have a quick guide under Settings. The PC dashboard now has a **VISE ?** button to check whether the plugin is in the right folder.
 
 ## What you can do
 
@@ -28,7 +32,7 @@ The build I tested uses Windows x64, .NET Framework 4.8, game build 1.0.2.1, [VI
 - Press **Left twice → OK** for Trip. Time a 0–100 km/h run, try to drive smoothly for 30 seconds or lose a pursuit in the same car.
 - Switch to Bluetooth LE in **Settings → Link** if you'd rather play without the cable.
 
-<img src="docs/sprint-en.png" width="248" alt="0–100 km/h timer"> <img src="docs/trip-en.png" width="248" alt="Driving challenges"> <img src="docs/drive-enlog.png" width="248" alt="Jason reacting to a run">
+<img src="docs/sprint-en.png" width="248" alt="0–100 km/h timer"> <img src="flipper/screenshots/trip.png" width="248" alt="Driving challenges"> <img src="docs/drive-enlog.png" width="248" alt="Jason reacting to a run">
 
 ![The Windows dashboard in Demo mode](docs/dashboard-en.png)
 
@@ -38,7 +42,7 @@ Back up your game save and `/ext/apps_data/vicelink/` first. The game relationsh
 
 ## What still needs work
 
-Two of the 14 menu commands failed in live testing. **Refill Armour** can say “Sent to VISE” without giving you armour. **To Waypoint** can return “Cancelled” on a clear road. See the [test notes](docs/TEST_PLAN.md) for what passed and what still needs a run.
+**Refill Armour** needs a vest. It now checks for an increase before reporting success. I still need a live run with a damaged vest. **To Waypoint** has new ground checks and better feedback. The updated command passed the test host, but still needs a live run. See the [test notes](docs/TEST_PLAN.md).
 
 [Build from source](docs/BUILD.md) · [Protocol](docs/PROTOCOL.md) · [MIT license](LICENSE)
 

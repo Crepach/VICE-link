@@ -238,7 +238,7 @@ static void finish_action(Model* m) {
         return;
     }
     uint8_t* v=&m->variants[m->frame.mode=='D'][m->role][m->selected];
-    m->variant=*v;
+    m->variant=m->selected==Chat?m->topic:*v;
     m->result=(uint8_t)local_action(current_profile(m),m->role,m->selected,m->choice,m->variant,m->now);
     if(m->result<TooSoon) *v=(*v+1)%3;
     if(m->frame.mode!='D') m->dirty=true;
@@ -249,7 +249,7 @@ static void finish_action(Model* m) {
 static void begin_action(Model* m,unsigned action) {
     m->selected=(uint8_t)action;
     m->choice=0;
-    m->topic=buddy(m)->topic;
+    m->topic=action==Chat?(uint8_t)chat_topic(current_profile(m),m->role,m->now):0;
     m->page=Prompt;
     if((action==Wish || action==Chat || action==Dare) && !buddy(m)->sleep_until) return;
     finish_action(m);

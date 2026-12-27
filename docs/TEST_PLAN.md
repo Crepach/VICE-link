@@ -1,28 +1,31 @@
-# Vice Link 0.8.1 test notes
+# Vice Link 1.0 test notes
 
-The original 0.8 checklist had 41 entries. The live report and the follow-up driving run give **34 passes, 2 failures, 4 skipped setup items and 1 open check**. These are results on one setup. The original form still says 0.8.0. The VISE log recorded plugin 0.8.1.
+## What was checked
 
-[Download the original interactive checklist in Russian](https://github.com/Crepach/VICE-link/raw/refs/heads/main/docs/TEST_PLAN.html) and open it locally if you want to mark your own run. The English checklist below is a fresh run, with the previous results recorded separately.
+- Built the Flipper app with the official release SDK 1.5.1 (API 88.2) and Momentum mntm-012 (API 87.1). The physical Flipper ran Momentum. No firmware was flashed.
+- On the device, tried both roles and languages, the guide, chat, role switching and saved settings. The existing profile opened. The Windows dashboard was rendered in both languages.
+- USB carried test-host telemetry through the plugin and bridge to the device. Demo and standby worked. Two Demo connections to an already paired BLE device worked. USB was restored afterwards.
+- Sent twelve driving events from a test fixture to a separate profile on the physical Flipper. After a restart offline, the first and eighth entries were in the right order with the original partner. The SD records also matched.
+- All fourteen commands passed on the test host. Coverage includes delayed scene readiness, an automatically cleared marker, water, link loss, missing armour, readback and replay protection. Automated dialogue checks cover 634 English and Russian text pairs, 18 trip texts and 190 display labels.
+- Loaded a copy of a save in single-player during development. Live telemetry worked. A character without armour showed no gain. One run ended in a graphics driver crash. The next run reached gameplay with frame generation off in the test copy.
+- **Open in game** — damaged and full vests, real waypoint travel on foot and in a vehicle. No live travel test was performed for 1.0. Repeat save persistence and live Bluetooth commands before relying on them. The 0.8 series had 34 user-reported passes, including live relationship transfers.
 
-| Area | Passed | Failed | Still to check |
-| --- | ---: | ---: | --- |
-| Offline app, languages and Demo | 4 | 0 | |
-| LIVE telemetry and controls | 3 | 0 | |
-| Relationship transfers | 6 | 0 | |
-| Vice Menu and pinned command | 13 | 2 | Armour and waypoint need fixes |
-| Trip | 4 | 0 | 5.4, history and reactions after restart |
-| Bluetooth LE | 4 | 0 | |
-
-**Refill Armour (02)** returned “Sent to VISE” without visible armour. **To Waypoint (13)** returned “Cancelled”. The exact cause of the cancellation is unknown. A successful host simulation isn't enough to close either issue.
+Use the [interactive checklist in Russian](TEST_PLAN.html) locally or mark a fresh run below. A host test cannot confirm a visible game effect.
 
 ## Before testing
 
 - [ ] 0.1 Back up a single-player game save and use a spare slot.
 - [ ] 0.2 Copy the Flipper app data and Windows sync journal if present. Don't delete old receipts.
-- [ ] 0.3 Check the PC files are 0.8.1, the FAP is 0.8 and the Flipper clock is correct. Close qFlipper and serial tools.
+- [ ] 0.3 Check the PC files are 1.0.0, the FAP is 1.0 and the Flipper clock is correct. Close qFlipper and serial tools.
 - [ ] 0.4 Record the character, slot, USB or BLE, in-game relationship and pending balance.
 
+- [ ] 0.5 Check the VISE folder from the dashboard. Verify missing, disabled and installed files without writing to that folder.
+
 ## Offline and Demo
+
+- [ ] 1.5 Open Quick Guide in both languages. Test Back and OK. Confirm it appears on first launch.
+- [ ] 1.6 In Chat choose the second reply, wait five seconds and check for a follow-up. Repeat as the other hero. Check journal playback. A special scene is suppressed when it appears in the latest six entries.
+- [ ] 1.7 Compare Local bond and To sync in Settings with Game on the LIVE home page.
 
 - [ ] 1.1 Start without a cable, choose Jason, then press Down to play as Lucia. The partner should change.
 - [ ] 1.2 Change the language and restart. Check that the setting persists on Trip, then switch back.
@@ -49,7 +52,7 @@ The original 0.8 checklist had 41 entries. The live report and the follow-up dri
 Check the actual effect after each confirmation. Record the Flipper status separately.
 
 - [ ] 4.1a Restore health below full health.
-- [ ] 4.1b Refill armour. Compare before and after with and without armour equipped.
+- [ ] 4.1b Refill armour. Compare missing, damaged and full armour. Only a gain should display Verified.
 - [ ] 4.1c Clear an active wanted level.
 - [ ] 4.2a Repair a damaged car and check the tyres and engine.
 - [ ] 4.2b Refuel a partly empty car.

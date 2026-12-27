@@ -159,16 +159,35 @@ static bool update_life(Profile* p,uint32_t now) {
     for(unsigned i=1;i<=2;i++) if(tick_story(p,i,now)) dirty=true;
     return dirty;
 }
+// Freeze the question on entry. A letter arriving while choosing must not
+// change either the answer or the conversation stored in the journal.
+static unsigned chat_topic(Profile* p,unsigned hero,uint32_t now) {
+    Story* s=story(p,hero);
+    unsigned normal=p->buddy[hero].topic;
+    if(!s->entries) return normal;
+    Memory prev=s->journal[0];
+    unsigned topic=normal;
+    if(prev.kind==Fulfilled) topic=KeptChat;
+    else if(prev.kind==Missed) topic=MissedChat;
+    else if(s->contact && now>s->contact && now-s->contact>=12*3600u) topic=ReturnChat;
+    else if(prev.kind==Chat && prev.option==1 && prev.variant<TOPICS && now>=prev.at &&
+            now-prev.at<3600u) topic=BoldChat;
+    for(unsigned i=0;i<s->entries && i<6;++i)
+        if(s->journal[i].kind==Chat && s->journal[i].variant==topic) return normal;
+    return topic;
+}
 static unsigned local_action(Profile* p,unsigned hero,unsigned action,unsigned choice,
                              unsigned variant,uint32_t now) {
     if(!hero || hero>2 || action>=ActionCount || choice>2) return Refused;
     update_life(p,now);
     Story* s=story(p,hero);
     Buddy* b=&p->buddy[hero];
-    unsigned topic=b->topic;
+    unsigned regular=b->topic;
+    unsigned topic=action==Chat && variant>=TOPICS && variant<AllTopics?variant:regular;
     if(action==Night && s->goal && evening(now)) return Refused;
     unsigned result=interact(p,hero,action,choice,now);
     if(result>=TooSoon) return result;
+    if(action==Chat && topic>=TOPICS) b->topic=(uint8_t)regular;
     s->contact=now;
     remember(s,now,action,choice,result,action==Chat?topic:variant%3);
     if(result==Cool) {

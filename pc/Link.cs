@@ -321,7 +321,8 @@ namespace ViceLink {
             }
             else {
                 menu.Cancel();
-                s.Usb = Ui.T("Откройте Vice Link 0.8 на Flipper в режиме USB","Open Vice Link 0.8 on Flipper in USB mode");
+                s.Usb = usingBle ? Ui.T("Включите BLE в настройках Vice Link","Enable BLE in Vice Link settings") :
+                    Ui.T("Откройте Vice Link 1.0 на Flipper в режиме USB","Open Vice Link 1.0 on Flipper in USB mode");
                 nextAttempt = clock.ElapsedMilliseconds + 1400;
             }
         }

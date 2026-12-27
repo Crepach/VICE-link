@@ -4,7 +4,7 @@ from pathlib import Path
 
 source = (Path(__file__).resolve().parents[1] / "flipper" / "dialogue.h").read_text(encoding="utf-8")
 pairs = re.findall(r'\{"([^"]*)",\s*"([^"]*)"\}', source)
-assert len(pairs) == 8 + 2 * 12 * 7 + 2 * 21 * 2 + 4 + 2 * 6
+assert len(pairs) == 8 + 2 * 24 * 7 + 2 * 21 * 2 + 4 + 2 * 6
 episodes = (Path(__file__).resolve().parents[1] / "flipper" / "episodes.h").read_text(encoding="utf-8")
 extra = re.findall(r'\{"([^"]*)",\s*"([^"]*)"\}', episodes)
 assert len(extra) == 20 * 7 + 10 * 3 + 10 * 2

@@ -145,5 +145,21 @@ static void test_life(void) {
     assert(answer_letter(&p,2,Echo,1,true,s->checked));
     update_life(&p,s->checked+86400);
     assert(s->unread==MissYou);
+    for(unsigned hero=1;hero<=2;++hero) {
+        Profile demo=initial_profile(t,17,NULL);
+        seed_stories(&demo,t);
+        Story* log=story(&demo,hero);
+        assert(chat_topic(&demo,hero,t)==0);
+        local_action(&demo,hero,Chat,1,0,t+10);
+        assert(chat_topic(&demo,hero,t+20)==BoldChat);
+        local_action(&demo,hero,Chat,0,BoldChat,t+20);
+        assert(log->journal[0].variant==BoldChat && chat_topic(&demo,hero,t+22)==1);
+        assert(chat_topic(&demo,hero,t+86400)==ReturnChat);
+        remember(log,t+24,Fulfilled,0,Warm,0);
+        assert(chat_topic(&demo,hero,t+24)==KeptChat);
+        remember(log,t+25,Missed,0,Cool,0);
+        assert(chat_topic(&demo,hero,t+25)==MissedChat && valid_profile(&demo));
+    }
+    puts("PASS: both roles, remembered choices, absence and promise follow-ups");
     puts("PASS: personal requests, callbacks and return after a day away");
 }

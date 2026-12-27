@@ -1,17 +1,17 @@
-# How to install Vice Link 0.8.1
+# How to install Vice Link 1.0.0
 
 If you just want the offline companion, follow step 1. You can play on the Flipper without starting Windows or the game.
 
 ## What to download
 
-[Get the 0.8.1 ZIP](https://github.com/Crepach/VICE-link/raw/refs/heads/main/releases/ViceLink-0.8.1-win64-mntm012.zip) and extract it. The green Code button on GitHub gives you the source tree. The ready-to-run package is called `ViceLink-0.8.1-win64-mntm012.zip`.
+[Get the 1.0.0 ZIP](https://github.com/Crepach/VICE-link/raw/refs/heads/main/releases/ViceLink-1.0.0-win64-mntm012.zip) and extract it. The full package includes a Flipper app for Momentum mntm-012. Already have a compatible Vice Link 1.0 app on your Flipper? Use the [PC-only ZIP](https://github.com/Crepach/VICE-link/raw/refs/heads/main/releases/ViceLink-1.0.0-pc.zip) and start at step 2.
 
 | File | Where it goes |
 | --- | --- |
 | `vicelink.fap` | Flipper microSD card, under `apps/Games/` |
 | `ViceLink.asi` | The active VISE `plugins` folder |
 | `ViceLink.exe` | Anywhere convenient on the Windows PC |
-| `SHA256SUMS.txt` | Checksums for those three files |
+| `SHA256SUMS.txt` | Checksums for the binaries included in your ZIP |
 
 Tested with a Flipper Zero F7 running Momentum mntm-012 (API 87.1), Windows x64 with .NET Framework 4.8, VISE 0.9.7 and game build 1.0.2.1 in single-player. Other firmware may need a rebuild. No Python or compiler is needed for the prebuilt files.
 
@@ -24,7 +24,7 @@ If you're updating, close the game and the Windows app first. Back up your game 
 3. In the file manager, open **SD Card → apps → Games**. Copy `vicelink.fap` there. Close qFlipper.
 4. Open **Apps → Games → Vice Link**. Choose English or Russian and pick Jason or Lucia.
 
-The FAP version reads **0.8**. The 0.8.1 fix only changed the PC files. If you already have the 0.8 FAP, keep it.
+First time here? Press **OK** to step through the quick guide or **Back** to skip it. The guide is always available in Settings. Returning players keep their language, favourite command and progress. Update the app, plugin and dashboard together. A 1.0 journal can contain scenes that older versions cannot open.
 
 **OK** opens the partner menu. Use **Up / Down** to pick an item, **Left / Right** to turn the page and **Back** to cancel. Hold **Back** to exit. Press **Down** on the home screen to switch roles offline. To change the language later, press **Left → OK** at home and open **Language** in Settings.
 
@@ -41,10 +41,10 @@ The FAP version reads **0.8**. The 0.8.1 fix only changed the PC files. If you a
 
 1. With the game closed, find the active VISE installation folder containing the `vise_core.dll` you use. Put `ViceLink.asi` in its `plugins` subfolder. If you disabled Vice Link in the launcher, make sure you have only one copy and enable the updated plugin.
 2. Open Vice Link on the Flipper. Close qFlipper and any serial terminal using its USB port.
-3. Run `ViceLink.exe`. It starts in USB mode. **RU / EN** changes the PC language independently.
+3. Run `ViceLink.exe`. It starts in USB mode. **VISE ?** checks for the loader and plugin in nearby folders or the Vodka configuration. You can also select your game folder manually. This only checks files. LIVE confirms the plugin is actually running. **RU / EN** changes the PC language independently.
 4. Try Demo if you want to check the connection first. It has separate temporary data. Exit Demo, launch the game normally and load a character. The dashboard should say **LIVE**. The Flipper now follows your active character and shows the other partner.
 
-If you used 0.8.0, check `vise.log` for `[ViceLink] 0.8.1 telemetry ready`. The earlier plugin could get stuck during save loading. If loading fails again, disable Vice Link in your plugin manager or move `ViceLink.asi` out of `plugins` with the game closed before your next attempt and keep a copy of the log.
+If you used 0.8.0, check `vise.log` for `[ViceLink] 1.0.0 telemetry ready`. The earlier plugin could get stuck during save loading. If loading fails again, disable Vice Link in your plugin manager or move `ViceLink.asi` out of `plugins` with the game closed before your next attempt and keep a copy of the log.
 
 ## 3. Switch to Bluetooth LE if you want
 
@@ -60,13 +60,13 @@ The dashboard shows your speed, health, wanted level, engine condition and avail
 
 Close the in-game VISE menu before sending anything. Commands require LIVE and aren't queued for later. For **Top Favorite Car**, star a vehicle in VISE and leave space to your right. The bridge reads the first entry in `%LOCALAPPDATA%\VISE\favorites.json`. This vehicle and your pinned Flipper command are separate favorites.
 
-**Sent to VISE** means the request was sent. Check the game before you repeat it. **Refill Armour** can return this message with no visible effect. **To Waypoint** can say **Cancelled** even on a flat road. Both are open issues in 0.8.1.
+**Sent to VISE** means the game received a request. Check the effect before repeating it. **Refill Armour** works on equipped parts only. A missing vest gives **Equip armour first**. Full or unchanged armour can show **Not verified**. **To Waypoint** needs a map pin, dry ground and a stable connection. If you see **Unsafe ground**, try a different spot. The [test notes](TEST_PLAN.md) list the live cases still open.
 
 **Trip** opens with **Left twice → OK**. Stop the car until the timer is armed, then accelerate to 100 km/h. Timing uses the frames received by the Flipper, so expect some variation. Change pages with **Left / Right** and scroll events with **Up / Down**. Try a 0–100 run in ten seconds, 30 seconds of smooth driving at 50–100 km/h or escaping a pursuit in the same car. Trip reactions can affect the partner's local mood. They don't spend transfer points.
 
 ## 5. Transfer relationship points
 
-**Start on a spare save and leave auto off.** The offline bond belongs to the companion. The pending balance is the amount you can transfer. The relationship value comes from the game.
+**Start on a spare save and leave auto off.** On the Flipper, open **Settings** to see **Local bond** and **To sync**. The first is your progress with the companion. The second is your pending balance. **Game** on the LIVE home screen is the relationship in the loaded save.
 
 For example, with 56 in the game and +4.5 on the Flipper, the preview shows 60. After a successful transfer, +0.5 stays on the Flipper. Only the part that fits between 0 and 100 is applied. The app leaves temperament and reputation alone.
 

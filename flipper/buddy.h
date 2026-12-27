@@ -4,7 +4,8 @@
 #include <string.h>
 #include <stddef.h>
 
-#define TOPICS 12
+#define TOPICS 20
+enum { KeptChat=TOPICS, MissedChat, ReturnChat, BoldChat, AllTopics };
 
 // The index is the speaking hero: 1 -> Lucia, 2 -> Jason. Preserve v1's mapping.
 typedef struct {
@@ -84,7 +85,7 @@ static bool valid_profile(const Profile* p) {
            st->previous>=LetterCount || (!st->goal != !st->deadline)) return false;
         for(unsigned j=0;j<st->entries;j++) {
             const Memory* e=&st->journal[j];
-            if(e->option>2 || e->outcome>=OutcomeCount || (e->kind==Chat ? e->variant>=TOPICS : e->variant>2)) return false;
+            if(e->option>2 || e->outcome>=OutcomeCount || (e->kind==Chat ? e->variant>=AllTopics : e->variant>2)) return false;
             if(e->kind<SceneBase) continue;
             if(e->kind>SceneBase && e->kind<SceneBase+LetterCount && e->option<2) continue;
             if(e->kind>=Started && e->kind<=Missed) continue;

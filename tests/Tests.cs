@@ -61,9 +61,11 @@ class Tests {
                 menu.SetVehicle(Favorites.ModelKey("hello"));
                 Thread.Sleep(260);
                 for(int id=1; id<=14; id++) {
+                    // Let the host publish the post-arrival context with no marker.
+                    if(id==14) Thread.Sleep(260);
                     var snap=new Status {Linked=true, Data=game.Read(), Role=1};
                     uint mask=menu.Snapshot(snap.Data);
-                    Check((mask&16383)==16383 && snap.Data.Pid==pid,"available action "+id);
+                    Check((mask&16383)==(id==14?12287u:16383u) && snap.Data.Pid==pid,"available action "+id);
                     var req=Wire.Send(snap.Data,(byte)id,0,0,mask);
                     byte[] answer=new byte[20];
                     answer[0]=4; answer[1]=(byte)id; answer[2]=1; answer[3]=(byte)(128+id);
@@ -73,7 +75,7 @@ class Tests {
                     var changed=snap.Data; changed.Bits^=4096;
                     Check(menu.Execute(snap,mask,changed,delegate{return false;})==3,"reject changed vehicle");
                     byte result=menu.Execute(snap,mask,game.Read(),delegate{return false;});
-                    Check(result==((id==1 || id==3 || id==4 || id==8 || id==9 || id==12 || id==13)?1:2),
+                    Check(result==((id==1 || id==2 || id==3 || id==4 || id==8 || id==9 || id==12 || id==13)?1:2),
                           Ui.ActionName(id)+" / "+Ui.ActionResult(result));
                 }
             }
@@ -156,6 +158,18 @@ class Tests {
         }
         string directory=System.IO.Path.Combine("build","favorite-"+Guid.NewGuid().ToString("N"));
         System.IO.Directory.CreateDirectory(directory);
+        Check(ViseSetup.FromConfig("{\"paths\":{\"larpExe\":\"C:/My game/test.exe\"}}")==@"C:\My game" &&
+              ViseSetup.FromConfig("{")==null && ViseSetup.FromConfig("{\"paths\":{\"larpExe\":\"//server/file\"}}")==null,"launcher folder and malformed config");
+        Check(ViseSetup.Check(directory)==ViseSetup.State.Missing,"VISE missing");
+        System.IO.File.WriteAllText(System.IO.Path.Combine(directory,"vise_core.dll"),"");
+        Check(ViseSetup.Check(directory)==ViseSetup.State.NoPlugins,"plugins missing");
+        string plugins=System.IO.Path.Combine(directory,"plugins");
+        System.IO.Directory.CreateDirectory(plugins);
+        Check(ViseSetup.Check(directory)==ViseSetup.State.NoLink,"link missing");
+        System.IO.File.WriteAllText(System.IO.Path.Combine(plugins,"ViceLink.asi.disabled"),"");
+        Check(ViseSetup.Check(directory)==ViseSetup.State.Disabled,"link disabled");
+        System.IO.File.WriteAllText(System.IO.Path.Combine(plugins,"ViceLink.asi"),"");
+        Check(ViseSetup.Check(directory)==ViseSetup.State.Installed,"custom VISE folder");
         var path=System.IO.Path.Combine(directory,"favorites.json");
         var favorites=new Favorites(path);
         System.IO.File.WriteAllText(path,"{\"favorites\":[\" HeLLo \",\"other\"]}");

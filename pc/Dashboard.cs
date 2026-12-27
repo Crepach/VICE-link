@@ -1,9 +1,10 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Drawing.Text;
 using System.Threading;
 using System.Windows.Forms;
+
+[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
 
 namespace ViceLink {
     internal sealed class Dashboard : Form {
@@ -21,17 +22,17 @@ namespace ViceLink {
 
         public Dashboard(Link source) {
             link = source;
-            Text = "Vice Link   /   0.8.1";
+            Text = "Vice Link   /   1.0.0";
             DoubleBuffered = true;
             AutoScaleMode = AutoScaleMode.None;
             BackColor = Ink;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(652, 655);
+            ClientSize = new Size(714, 638);
             demo = new Button { FlatStyle = FlatStyle.Flat, BackColor = Panel, ForeColor = Mint,
-                Font = new Font("Segoe UI", 10, FontStyle.Bold), Cursor = Cursors.Hand,
-                Text = Ui.T("Запустить демо","Start demo"), Bounds = new Rectangle(460, 520, 167, 43) };
+                Font = new Font("Segoe UI", 14, FontStyle.Bold, GraphicsUnit.Pixel), Cursor = Cursors.Hand,
+                Text = Ui.T("Запустить демо","Start demo"), Bounds = new Rectangle(542, 28, 148, 34) };
             demo.FlatAppearance.BorderSize = 1;
             demo.FlatAppearance.BorderColor = Mint;
             demo.Click += delegate {
@@ -42,8 +43,8 @@ namespace ViceLink {
             };
             Controls.Add(demo);
             var transport = new Button { FlatStyle=FlatStyle.Flat, BackColor=Panel, ForeColor=Snow,
-                Font=new Font("Segoe UI",9), Cursor=Cursors.Hand, Text=Ui.T("Перейти на Bluetooth","Switch to Bluetooth"),
-                Bounds=new Rectangle(451, 443, 176, 34) };
+                Font=new Font("Segoe UI",13,GraphicsUnit.Pixel), Cursor=Cursors.Hand, Text=Ui.T("Перейти на Bluetooth","Switch to Bluetooth"),
+                Bounds=new Rectangle(498, 504, 176, 34) };
             transport.FlatAppearance.BorderColor=Quiet;
             transport.Click += delegate {
                 link.Bluetooth=!link.Bluetooth;
@@ -51,8 +52,8 @@ namespace ViceLink {
             };
             Controls.Add(transport);
             var apply = new Button {FlatStyle=FlatStyle.Flat, BackColor=Panel, ForeColor=Mint,
-                Font=new Font("Segoe UI",9), Cursor=Cursors.Hand, Text=Ui.T("Перенести в игру","Apply to game"),
-                Bounds=new Rectangle(451, 480, 176, 31), Visible=false};
+                Font=new Font("Segoe UI",13,GraphicsUnit.Pixel), Cursor=Cursors.Hand, Text=Ui.T("Перенести в игру","Apply to game"),
+                Bounds=new Rectangle(320, 427, 174, 33), Visible=false};
             apply.FlatAppearance.BorderColor=Quiet;
             apply.Click += delegate {
                 Status s=link.Latest;
@@ -65,8 +66,8 @@ namespace ViceLink {
             };
             Controls.Add(apply);
             var language = new Button {FlatStyle=FlatStyle.Flat, BackColor=Panel, ForeColor=Snow,
-                Font=new Font("Segoe UI",9), Cursor=Cursors.Hand, Text="RU  /  EN",
-                Bounds=new Rectangle(349,29,100,33)};
+                Font=new Font("Segoe UI",13,GraphicsUnit.Pixel), Cursor=Cursors.Hand, Text="RU  /  EN",
+                Bounds=new Rectangle(449,28,84,34)};
             language.FlatAppearance.BorderColor=Quiet;
             language.Click += delegate {
                 Ui.Choose(this);
@@ -76,8 +77,14 @@ namespace ViceLink {
                 Invalidate();
             };
             Controls.Add(language);
+            var setup=new Button { FlatStyle=FlatStyle.Flat, BackColor=Panel, ForeColor=Snow,
+                Font=new Font("Segoe UI",13,GraphicsUnit.Pixel), Cursor=Cursors.Hand,
+                Text="VISE  ?", Bounds=new Rectangle(358,28,82,34) };
+            setup.FlatAppearance.BorderColor=Quiet;
+            setup.Click+=delegate { ViseSetup.Show(this); };
+            Controls.Add(setup);
             var auto=new Button { FlatStyle=FlatStyle.Flat, BackColor=Panel, ForeColor=Snow,
-                Font=new Font("Segoe UI",9),Cursor=Cursors.Hand, Bounds=new Rectangle(451,590,176,39) };
+                Font=new Font("Segoe UI",13,GraphicsUnit.Pixel),Cursor=Cursors.Hand, Bounds=new Rectangle(503,427,171,33) };
             auto.FlatAppearance.BorderColor=Quiet;
             auto.Click+=delegate {
                 Status s=link.Latest;
@@ -119,6 +126,7 @@ namespace ViceLink {
                     s.Dispute!=null?Ui.T("Сверить операцию","Review transfer"):Ui.T("Включить авто","Enable auto");
                 if(!link.Automatic && (link.Demo || !Sync.ValidSession(s))) auto.Text=Ui.T("Авто · только LIVE","Auto · live only");
                 auto.ForeColor=auto.FlatAppearance.BorderColor=link.Automatic?Mint:s.Blocked?Pink:Quiet;
+                if(link.Demo) auto.Text=Ui.T("Авто · только LIVE","Auto · live only");
                 apply.Visible=!link.Automatic && !link.Demo && !s.Blocked && Sync.Ready(s);
             };
             refresh();
@@ -141,9 +149,10 @@ namespace ViceLink {
             if(disposing && timer != null) timer.Dispose();
             base.Dispose(disposing);
         }
-        static void Label(Graphics g, string value, int x, int y, float size, Color color, bool bold=false) {
+        static void Label(Graphics g, string value, int x, int y, float size, Color color, bool bold=false,int width=0) {
             using(var f = new Font("Segoe UI", size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel))
-            using(var brush = new SolidBrush(color)) g.DrawString(value, f, brush, x, y);
+                TextRenderer.DrawText(g,value??"",f,new Rectangle(x,y,width>0?width:690-x,(int)(size*1.6f)+2),
+                    color,TextFormatFlags.NoPadding|TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis);
         }
         static void Sunset(Graphics g) {
             using(var brush = new LinearGradientBrush(new Point(23,20), new Point(23,65),
@@ -156,64 +165,79 @@ namespace ViceLink {
             using(var pen = new Pen(Mint, 2)) g.DrawLines(pen, new [] {
                 new Point(24,60), new Point(38,60), new Point(47,50), new Point(54,57), new Point(63,44), new Point(72,44) });
         }
+        static void Card(Graphics g, int x,int y,int w,int h) {
+            using(var path=new GraphicsPath()) {
+                const int d=20;
+                path.AddArc(x,y,d,d,180,90);
+                path.AddArc(x+w-d,y,d,d,270,90);
+                path.AddArc(x+w-d,y+h-d,d,d,0,90);
+                path.AddArc(x,y+h-d,d,d,90,90);
+                path.CloseFigure();
+                using(var brush=new SolidBrush(Panel)) g.FillPath(brush,path);
+            }
+        }
         static void Metric(Graphics g, int x, string title, string value, Color color, int level) {
-            using(var b = new SolidBrush(Panel)) g.FillRectangle(b,x,212,193,100);
-            Label(g,title,x+14,224,14,Quiet);
-            Label(g,value,x+13,245,30,color,true);
-            using(var bg = new Pen(Color.FromArgb(55,65,87),4)) g.DrawLine(bg,x+17,295,x+175,295);
-            if(level > 0) using(var fg = new Pen(color,4)) g.DrawLine(fg,x+17,295,x+17+158*level/100,295);
+            Card(g,x,215,214,89);
+            Label(g,title,x+17,226,14,Quiet);
+            Label(g,value,x+16,244,27,color,true);
+            using(var bg = new Pen(Color.FromArgb(55,65,87),4)) g.DrawLine(bg,x+17,289,x+197,289);
+            if(level > 0) using(var fg = new Pen(color,4)) g.DrawLine(fg,x+17,289,x+17+180*level/100,289);
         }
         protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
-            var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            var s = link.Latest;
-            var f = s.Data;
-            bool active = f.Active, car = active && f.Driving;
-            bool hp = active && f.Health <= 100, stars = active && f.Stars <= 6, engine = car && f.Engine <= 100;
-            var color = f.Mode == 'D' ? Pink : active ? Mint : Quiet;
+            var g=e.Graphics;
+            g.SmoothingMode=SmoothingMode.AntiAlias;
+            var s=link.Latest;
+            var f=s.Data;
+            bool active=f.Active, car=active && f.Driving;
+            bool hp=active && f.Health<=100, stars=active && f.Stars<=6, engine=car && f.Engine<=100;
+            var color=f.Mode=='D'?Pink:active?Mint:Quiet;
             Sunset(g);
-            Label(g, "VICE LINK",82,22,26,Snow,true);
-            Label(g, "FLIPPER ZERO     /     VISE",84,54,11,Quiet,true);
-            Label(g, f.Mode == 'D' ? Ui.T("●   ДЕМО","●   DEMO") : active ? Ui.T("●   В ИГРЕ","●   LIVE") : Ui.T("○   ОЖИДАНИЕ","○   STANDBY"),487,32,16,color,true);
-            using(var b = new SolidBrush(Panel)) g.FillRectangle(b,25,90,602,109);
-            string player = !active ? Ui.T("Ожидание игры","Waiting for game") : f.Hero == 1 ? Ui.T("Джейсон","Jason") : f.Hero == 2 ? Ui.T("Лусия","Lucia") : Ui.T("Игрок","Player");
-            Label(g,player,40,106,22,Snow,true);
-            Label(g,!active ? Ui.T("Запустите игру с VISE","Start the game with VISE") : f.Menu ? Ui.T("Открыто меню","Menu open") :
-                car ? Ui.T("В транспорте","In vehicle") : Ui.T("Пешком","On foot"),41,145,15,Quiet);
-            var points = new PointF[history.Length];
-            for(int i=0; i<history.Length; i++) points[i] = new PointF(247+i*2,177-68*Math.Min(1f,history[i]/220));
-            using(var pen = new Pen(Color.FromArgb(48,59,81),1))
-                for(int y=109; y<=177; y+=17) g.DrawLine(pen,247,y,455,y);
-            using(var pen = new Pen(color,2)) g.DrawLines(pen,points);
-            Label(g,active && f.Speed != 1023 ? f.Speed.ToString() : "—",486,98,42,color,true);
-            Label(g,Ui.T("км/ч","km/h"),492,157,15,Quiet);
-            Metric(g,25,Ui.T("Здоровье","Health"),hp ? f.Health+"%" : "—",hp && f.Health<30 ? Pink : Mint,hp ? f.Health : 0);
-            Metric(g,230,Ui.T("Розыск","Wanted"),stars ? f.Stars+" / 6" : "—",Pink,stars ? f.Stars*100/6 : 0);
-            Metric(g,434,Ui.T("Двигатель","Engine"),engine ? f.Engine+"%" : "—",Snow,engine ? f.Engine : 0);
-            using(var b = new SolidBrush(Panel)) g.FillRectangle(b,25,325,602,103);
-            string pair = !active ? Ui.T("Нет данных","No data") : new[]{Ui.T("Группа неизвестна","Group unknown"),Ui.T("Порознь","Apart"),Ui.T("Вместе","Together"),"—"}[f.Group];
+            Label(g,"VICE LINK",84,20,25,Snow,true);
+            Label(g,"FLIPPER ZERO    /    1.0",85,53,11,Quiet,true);
+            Label(g,f.Mode=='D'?Ui.T("●  ДЕМО","●  DEMO"):active?Ui.T("●  В ИГРЕ","●  LIVE"):Ui.T("○  ОЖИДАНИЕ","○  STANDBY"),227,35,14,color,true);
+            Card(g,24,85,666,118);
+            string player=!active?Ui.T("Ожидание игры","Waiting for game"):f.Hero==1?Ui.T("Джейсон","Jason"):f.Hero==2?Ui.T("Лусия","Lucia"):Ui.T("Игрок","Player");
+            Label(g,player,42,99,23,Snow,true,215);
+            Label(g,!active?Ui.T("Проверка через VISE ?","Check setup with VISE ?"):f.Menu?Ui.T("Открыто меню","Menu open"):
+                car?Ui.T("В транспорте","In vehicle"):Ui.T("Пешком","On foot"),42,136,14,Quiet,false,217);
+            Label(g,Ui.T("Избранное  ·  ","Favorite  ·  ")+(String.IsNullOrEmpty(s.Favorite)?"—":s.Favorite),42,166,13,Quiet,false,214);
+            var points=new PointF[history.Length];
+            for(int i=0;i<points.Length;i++) points[i]=new PointF(274+2.55f*i,179-70*Math.Min(1f,history[i]/220));
+            using(var pen=new Pen(Color.FromArgb(51,62,85),1))
+                for(int y=107;y<=179;y+=18) g.DrawLine(pen,274,y,539,y);
+            using(var shade=new LinearGradientBrush(new Point(0,104),new Point(0,181),Color.FromArgb(76,color),Color.FromArgb(0,color)))
+            using(var path=new GraphicsPath()) {
+                path.AddLines(points);
+                path.AddLine(539,180,274,180);
+                path.CloseFigure();
+                g.FillPath(shade,path);
+            }
+            using(var pen=new Pen(color,2)) g.DrawLines(pen,points);
+            Label(g,active && f.Speed!=1023?f.Speed.ToString():"—",576,100,41,color,true);
+            Label(g,Ui.T("км/ч","km/h"),579,159,15,Quiet);
+            Metric(g,24,Ui.T("Здоровье","Health"),hp?f.Health+"%":"—",hp && f.Health<30?Pink:Mint,hp?f.Health:0);
+            Metric(g,250,Ui.T("Розыск","Wanted"),stars?f.Stars+" / 6":"—",Pink,stars?f.Stars*100/6:0);
+            Metric(g,476,Ui.T("Двигатель","Engine"),engine?f.Engine+"%":"—",Snow,engine?f.Engine:0);
+            Card(g,24,316,666,157);
+            string pair=!active?Ui.T("Нет данных из игры","No game data"):new[]{Ui.T("Группа неизвестна","Group unknown"),Ui.T("Порознь","Apart"),Ui.T("Вместе","Together"),"—"}[f.Group];
             if(active && f.Distance!=65535) pair+="   ·   "+f.Distance+Ui.T(" м"," m");
-            Label(g,active ? f.PartnerName : Ui.T("Напарник","Partner"),39,337,19,Snow,true);
-            Label(g,pair,40,367,14,Quiet);
-            string bond = active && f.Bond<=100 ? f.Bond+"%" : "—";
-            string temper = new[]{"—",Ui.T("Низкий","Low"),Ui.T("Средний","Medium"),Ui.T("Высокий","High")}[f.Temper];
-            Label(g,Ui.T("Отношения","Relationship"),267,339,14,Quiet);
-            Label(g,bond,267,359,21,Mint,true);
-            Label(g,Ui.T("Темперамент","Temperament"),439,339,14,Quiet);
-            Label(g,temper,439,359,20,Snow,true);
-            Label(g,s.Hint,39,395,15,s.Pending!=0 ? Mint : Quiet,true);
-            Label(g,s.Usb,24,444,16,s.Linked ? Mint : Snow,true);
-            Label(g,s.Linked ? s.Reply : link.Bluetooth ? Ui.T("Flipper → Настройки → Связь. Добавьте VL-… в Windows","Flipper → Settings → Link. Pair VL-… in Windows") : Ui.T("Автоматическое подключение по USB","Automatic USB connection"),25,475,13,Quiet);
-            using(var line=new Pen(Panel,2)) g.DrawLine(line,25,576,627,576);
-            Label(g,link.Automatic?Ui.T("Отношения   /   Авто на сессию","Relationship   /   Auto for this session"):
-                Ui.T("Отношения   /   Вручную","Relationship   /   Manual"),24,586,15,link.Automatic?Mint:Snow,true);
-            string fav=String.IsNullOrEmpty(s.Favorite)?Ui.T("не выбрано","not set"):s.Favorite;
-            if(fav.Length>28) fav=fav.Substring(0,27)+"…";
-            Label(g,Ui.T("Первая машина VISE   ·   ","Top VISE vehicle   ·   ")+fav,25,610,13,Quiet);
-            Label(g,Ui.T("←  →   Экраны      OK   Меню      ↑ ↓   Выбор","←  →   Pages      OK   Menu      ↑ ↓   Select"),24,519,15,Snow);
-            Label(g,Ui.T("↓   Роль офлайн     ↑   Сигналы     →   Vice Menu","↓   Offline role      ↑   Alerts      →   Vice Menu"),25,545,13,Quiet);
+            Label(g,active?f.PartnerName:Ui.T("Напарник","Partner"),42,329,20,Snow,true,210);
+            Label(g,pair,42,357,14,Quiet,false,219);
+            string temper=new[]{"—",Ui.T("Низкий","Low"),Ui.T("Средний","Medium"),Ui.T("Высокий","High")}[f.Temper];
+            Label(g,Ui.T("Отношения в игре","In-game bond"),278,330,14,Quiet);
+            Label(g,active && f.Bond<=100?f.Bond+"%":"—",278,351,21,Mint,true);
+            Label(g,Ui.T("Темперамент","Temperament"),503,330,14,Quiet);
+            Label(g,active?temper:"—",503,351,20,Snow,true);
+            using(var line=new Pen(Color.FromArgb(51,62,85))) g.DrawLine(line,42,388,672,388);
+            Label(g,s.Hint,42,397,14,s.Blocked?Pink:s.Pending!=0?Mint:Quiet,true,632);
+            Label(g,link.Automatic?Ui.T("Автоперенос на сессию","Auto for this session"):Ui.T("Ручной перенос","Manual transfer"),42,434,15,link.Automatic?Mint:Snow,true,269);
+            Card(g,24,485,666,91);
+            Label(g,s.Usb,42,501,15,s.Linked?Mint:Snow,true,448);
+            Label(g,s.Linked?s.Reply:link.Bluetooth?Ui.T("Связь → BLE на Flipper. Добавьте VL-… в Windows","Enable BLE on Flipper. Pair VL-… in Windows"):
+                Ui.T("Откройте Vice Link на Flipper. Закройте qFlipper.","Open Vice Link on Flipper. Close qFlipper."),42,546,14,Quiet,false,635);
+            Label(g,Ui.T("←  →   Экраны      OK   Меню      ↓   Роль офлайн      ↑   Сигналы      Долго Назад   Выход",
+                "←  →   Pages       OK   Menu       ↓   Offline role       ↑   Alerts       Hold Back   Exit"),26,599,13,Quiet,false,663);
         }
     }
 

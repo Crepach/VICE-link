@@ -30,6 +30,11 @@ void cleanup() noexcept {
         invoke(StopScene,stop);
         menu.scene=false;
     }
+    if(menu.focus) {
+        NativeCall clear;
+        invoke(ClearFocus,clear);
+        menu.focus=false;
+    }
     if(menu.requestedModel) {
         NativeCall drop;
         drop.push_u64(menu.requestedModel);
@@ -60,17 +65,27 @@ bool surface(vise::Vec3& p,float ceiling) noexcept {
     p.z=z[0]+1.f;
     return true;
 }
+// Focus only while this request owns the scene. Never stop another script's scene.
+void focusAt(vise::Vec3 p) noexcept {
+    if(!menu.ids[SetFocus] || !menu.ids[ClearFocus]) return;
+    NativeCall call;
+    call.push_vec3(p);
+    call.push_vec3({});
+    if(invoke(SetFocus,call)) menu.focus=true;
+}
 unsigned beginTravel(unsigned id) noexcept {
     if(id==Waypoint) {
-        if(!menu.hasPin || !flag(SceneActive,false)) return Blocked;
+        if(!menu.hasPin) return LostPin;
+        menu.band=0;
+        if(!flag(SceneActive,false)) return 0;
         vise::Vec3 focus{menu.pin.x,menu.pin.y,40.f};
         if(!requestCollision(focus)) return Blocked;
         NativeCall scene;
         scene.push_vec3(focus);
         scene.push_f32(65.f);
         scene.push_i32(0);
-        if(!invoke(StartScene,scene) || !scene.ctx.return_count || !scene.return_bool()) return Blocked;
-        menu.scene=true;
+        menu.scene=invoke(StartScene,scene) && scene.ctx.return_count && scene.return_bool();
+        if(menu.scene) focusAt(focus);
     } else {
         if(!menu.model) return Blocked;
         NativeCall load;
@@ -88,14 +103,33 @@ unsigned advanceTravel(DWORD now) noexcept {
     if(coords.ctx.return_count<2 || !finitePosition(pos)) return menu.moved?Unknown:Blocked;
     if(menu.moved) {
         const auto d=menu.destination;
-        if(std::hypot(d.x-pos.x,d.y-pos.y,d.z-pos.z)<5.f) return Verified;
+        if(std::hypot(d.x-pos.x,d.y-pos.y,d.z-pos.z)<5.f) {
+            session.host.log(VISE_LOG_INFO,"[ViceLink] Waypoint arrival verified");
+            return Verified;
+        }
         return now-menu.since>1000?Unknown:0u;
     }
-    if(now-menu.since>7000) return Blocked;
+    if(now-menu.since>7000) {
+        if(menu.pending!=Waypoint) return Blocked;
+        session.host.log(VISE_LOG_WARN,"[ViceLink] No safe ground at waypoint after 7 seconds");
+        return UnsafeGround;
+    }
     if(menu.pending==Waypoint) {
         auto pin=menu.pin;
         if(!requestCollision({pin.x,pin.y,30.f})) return Blocked;
-        if(!flag(SceneReady) || !surface(pin,1000.f)) return 0;
+        // A scene readiness flag can stay false even when local collision is available.
+        // The ground, slope and water tests below are mandatory on every path.
+        const DWORD elapsed=now-menu.since;
+        if(menu.scene && !flag(SceneReady) && elapsed<1000) return 0;
+        if(!surface(pin,1000.f)) {
+            unsigned band=elapsed/1300;
+            if(menu.scene && band!=menu.band) {
+                menu.band=band;
+                constexpr float heights[]={40.f,8.f,140.f};
+                focusAt({pin.x,pin.y,heights[band%3]});
+            }
+            return 0;
+        }
         NativeCall move;
         move.push_handle(anchor);
         move.push_vec3(pin);

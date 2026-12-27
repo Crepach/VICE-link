@@ -19,7 +19,7 @@ typedef struct {
 
 enum { Heal=1, Armour, ClearWanted, Repair, Refuel, ShieldOn, ShieldOff,
        Noon, Midnight, ClearSky, Rain, Sunrise, Waypoint, FavoriteCar, CommandCount };
-enum { Checked=1, Sent, Blocked, Unknown, Waiting, NeedLive, NeedCar, Unavailable };
+enum { Checked=1, Sent, Blocked, Unknown, NoArmour, UnsafeGround, LostPin, Waiting, NeedLive, NeedCar, Unavailable };
 static bool can_run(const Frame* f, unsigned id) {
     return id && id<CommandCount && f->mode=='L' && f->hero && !f->menu &&
         (f->commands & (1u<<(id-1))) && ((id!=Repair && id!=Refuel) || f->driving);
@@ -64,7 +64,7 @@ static bool decode_frame(const uint8_t* packet, Frame* out) {
     f.commands = packet[17] | ((packet[18] & 15u) << 8);
     f.new_context = (packet[18] & 128u)!=0;
     f.result = (packet[18] >> 4) & 7;
-    if(f.result > Unknown || (packet[2]!='L' && (f.result || f.commands || f.new_context))) return false;
+    if(f.result > LostPin || (packet[2]!='L' && (f.result || f.commands || f.new_context))) return false;
     f.mode = (char)packet[2];
     if(f.mode != 'W' && f.mode != 'L' && f.mode != 'D') return false;
     uint32_t bits, social;

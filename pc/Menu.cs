@@ -69,7 +69,7 @@ namespace ViceLink {
         public byte Poll(uint info,bool cancel) {
             if(!Busy || box==null || owner!=box.ReadUInt64(0)) { Cancel(); return 4; }
             ulong answer=box.ReadUInt64(16);
-            if((uint)(answer>>32)==issued && (uint)answer>=1 && (uint)answer<=4) {
+            if((uint)(answer>>32)==issued && (uint)answer>=1 && (uint)answer<=7) {
                 Cancel(); return (byte)answer;
             }
             uint now=unchecked((uint)Environment.TickCount);
