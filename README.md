@@ -1,3 +1,5 @@
+<img align="right" src="docs/vice-link.png" width="116" height="116" alt="Vice Link pixel art with two faces, a heart and a car">
+
 # Vice Link
 
 I wanted a reason to carry my Flipper Zero after closing GTA VI. So I made a little Tamagotchi-style app for Jason and Lucia. You can play as either of them, answer messages and make promises. When you get back to the game, you can put the points you earned towards their relationship.

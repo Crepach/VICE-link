@@ -11,6 +11,7 @@
 #include "life.h"
 #include <datetime.h>
 #include "art.h"
+#include "logo.h"
 #include "radio.h"
 
 #define SAVE_DIR EXT_PATH("apps_data/vicelink")
@@ -469,17 +470,14 @@ static void draw(Canvas* c, void* context) {
     Frame f=m->frame;
     canvas_clear(c);
     canvas_set_font(c,FontSecondary);
-    if(m->opened && now-m->opened<furi_ms_to_ticks(720)) {
-        uint32_t elapsed=now-m->opened;
-        portrait(c,9,10,false,true,false,false,now);
-        portrait(c,84,10,true,true,false,false,now);
-        heart(c,60,21-(elapsed/120)%6);
-        for(int i=0;i<2;++i) {
-            int x=i?100:3;
-            canvas_draw_line(c,x,51,x+23,51);
-            canvas_draw_line(c,x+5,54,x+18,54);
-        }
-        middle(c,55,"VICE LINK 1.0");
+    if(m->opened && now-m->opened<furi_ms_to_ticks(1050)) {
+        canvas_draw_xbm(c,44,3,40,44,vice_link_logo);
+        uint32_t phase=(now-m->opened)/furi_ms_to_ticks(180);
+        star(c,33,18,phase%3+1);
+        star(c,94,29,3-phase%3);
+        canvas_draw_line(c,6,56,19,56);
+        canvas_draw_line(c,108,56,121,56);
+        middle(c,60,"VICE LINK 1.0");
         return;
     }
     if(m->guide) {

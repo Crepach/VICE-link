@@ -15,6 +15,7 @@ namespace ViceLink {
         static readonly Color Pink = Color.FromArgb(255, 128, 162);
         static readonly Color Snow = Color.FromArgb(243, 245, 255);
         readonly Link link;
+        readonly Icon brand;
         readonly Button demo;
         readonly System.Windows.Forms.Timer timer;
         readonly float[] history = new float[105];
@@ -22,6 +23,10 @@ namespace ViceLink {
 
         public Dashboard(Link source) {
             link = source;
+            // Keep the window, taskbar and dashboard independent of the working directory.
+            using(var icons = typeof(Dashboard).Assembly.GetManifestResourceStream("ViceLink.ico"))
+                brand = new Icon(icons, 48, 48);
+            Icon = brand;
             Text = "Vice Link   /   1.0.0";
             DoubleBuffered = true;
             AutoScaleMode = AutoScaleMode.None;
@@ -148,22 +153,12 @@ namespace ViceLink {
         protected override void Dispose(bool disposing) {
             if(disposing && timer != null) timer.Dispose();
             base.Dispose(disposing);
+            if(disposing && brand != null) brand.Dispose();
         }
         static void Label(Graphics g, string value, int x, int y, float size, Color color, bool bold=false,int width=0) {
             using(var f = new Font("Segoe UI", size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel))
                 TextRenderer.DrawText(g,value??"",f,new Rectangle(x,y,width>0?width:690-x,(int)(size*1.6f)+2),
                     color,TextFormatFlags.NoPadding|TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis);
-        }
-        static void Sunset(Graphics g) {
-            using(var brush = new LinearGradientBrush(new Point(23,20), new Point(23,65),
-                Color.FromArgb(255,205,122), Pink)) {
-                g.FillEllipse(brush, 26, 23, 43, 43);
-                using(var pen = new Pen(Ink, 2)) {
-                    for(int y=44; y<66; y+=5) g.DrawLine(pen,24,y,72,y);
-                }
-            }
-            using(var pen = new Pen(Mint, 2)) g.DrawLines(pen, new [] {
-                new Point(24,60), new Point(38,60), new Point(47,50), new Point(54,57), new Point(63,44), new Point(72,44) });
         }
         static void Card(Graphics g, int x,int y,int w,int h) {
             using(var path=new GraphicsPath()) {
@@ -192,7 +187,7 @@ namespace ViceLink {
             bool active=f.Active, car=active && f.Driving;
             bool hp=active && f.Health<=100, stars=active && f.Stars<=6, engine=car && f.Engine<=100;
             var color=f.Mode=='D'?Pink:active?Mint:Quiet;
-            Sunset(g);
+            g.DrawIcon(brand, new Rectangle(24, 20, 48, 48));
             Label(g,"VICE LINK",84,20,25,Snow,true);
             Label(g,"FLIPPER ZERO    /    1.0",85,53,11,Quiet,true);
             Label(g,f.Mode=='D'?Ui.T("●  ДЕМО","●  DEMO"):active?Ui.T("●  В ИГРЕ","●  LIVE"):Ui.T("○  ОЖИДАНИЕ","○  STANDBY"),227,35,14,color,true);

@@ -2,12 +2,14 @@
 
 If you already installed the 1.0 Flipper app, grab the PC files. The full download adds the Flipper app built for Momentum mntm-012. See the [full feature list](../README.md#what-you-can-do). Both include the [guide](../docs/QUICKSTART.md), an English test plan and a Russian interactive checklist.
 
+The current 1.0 downloads include the new Vice Link artwork. To see it on both devices, update `ViceLink.exe` and `vicelink.fap`. The game plugin and save format are unchanged.
+
 ## Downloads
 
 - [Windows PC only](https://github.com/Crepach/VICE-link/raw/refs/heads/main/releases/ViceLink-1.0.0-pc.zip)
-  - SHA-256 `cccddc8665976d49eebe1b251f0d57896d852ba576cbc45e133e1d6a3ae06587`
+  - SHA-256 `1e0cc91e7aadb9bb654785c2c5043de4bcd606d10c63f4d9998fb8965aeff5b9`
 - [Windows PC and Momentum FAP](https://github.com/Crepach/VICE-link/raw/refs/heads/main/releases/ViceLink-1.0.0-win64-mntm012.zip)
-  - SHA-256 `6d49bd269da88515ca457f63debbf2aacd4903a33793e671ec3091bf8bb279bf`
+  - SHA-256 `e058003408be9657de9fe8003f69946cdf4034bef2d16d8873423d39cb94275f`
 
 Live mode needs [VISE](https://github.com/letilav0/VISE). Back up your game and Flipper data before upgrading. Keep auto off when loading saves. Check the [live testing notes](../docs/TEST_PLAN.md) for armour and waypoint limitations.
 

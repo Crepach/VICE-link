@@ -23,6 +23,6 @@ if not exist "%WINMD%" (
   exit /b 1
 )
 set "WINREF=/r:%FRAMEWORK%\System.Runtime.WindowsRuntime.dll /r:%FRAMEWORK%\System.Runtime.dll /r:%FRAMEWORK%\System.Runtime.InteropServices.WindowsRuntime.dll /r:%FRAMEWORK%\System.Threading.Tasks.dll"
-set "CSFLAGS=/nologo /platform:x64 /optimize+ /warnaserror+ /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /r:System.Web.Extensions.dll"
+set "CSFLAGS=/nologo /win32icon:pc\ViceLink.ico /resource:pc\ViceLink.ico,ViceLink.ico /platform:x64 /optimize+ /warnaserror+ /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /r:System.Web.Extensions.dll"
 "%CSC%" %CSFLAGS% %WINREF% /r:"%WINMD%" /target:winexe /out:dist\ViceLink.exe pc\*.cs || exit /b 1
 "%CSC%" %CSFLAGS% %WINREF% /r:"%WINMD%" /target:exe /main:Tests /out:build\Tests.exe pc\*.cs tests\Tests.cs || exit /b 1
